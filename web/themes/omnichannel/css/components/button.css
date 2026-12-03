@@ -19,7 +19,7 @@
   text-decoration: none;
   border: 2px solid transparent;
   border-radius: 4px;
-  font-size: var(--size-5);
+  font-size: var(--button-font-size);
   font-weight: 700;
   max-width: 100%;
 
