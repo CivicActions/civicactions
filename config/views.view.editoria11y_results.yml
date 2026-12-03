@@ -1,5 +1,6 @@
+uuid: 0f866c43-c9a8-4d01-9090-88a251c41f8c
 langcode: en
-status: true
+status: false
 dependencies:
   module:
     - editoria11y
@@ -2007,7 +2008,6 @@ display:
             multiple: false
             remember_roles:
               authenticated: authenticated
-              anonymous: '0'
             placeholder: ''
           is_grouped: false
           group_info:
@@ -2047,7 +2047,6 @@ display:
             multiple: false
             remember_roles:
               authenticated: authenticated
-              anonymous: '0'
             placeholder: ''
           is_grouped: false
           group_info:
@@ -2087,8 +2086,6 @@ display:
             multiple: false
             remember_roles:
               authenticated: authenticated
-              anonymous: '0'
-              editor: '0'
             reduce: false
           is_grouped: false
           group_info:
@@ -2128,7 +2125,6 @@ display:
             multiple: false
             remember_roles:
               authenticated: authenticated
-              anonymous: '0'
             reduce: false
           is_grouped: false
           group_info:
@@ -3061,7 +3057,6 @@ display:
             multiple: false
             remember_roles:
               authenticated: authenticated
-              anonymous: '0'
             placeholder: ''
           is_grouped: false
           group_info:
@@ -3101,7 +3096,6 @@ display:
             multiple: false
             remember_roles:
               authenticated: authenticated
-              anonymous: '0'
             placeholder: ''
           is_grouped: false
           group_info:
@@ -3141,7 +3135,6 @@ display:
             multiple: false
             remember_roles:
               authenticated: authenticated
-              anonymous: '0'
             reduce: false
           is_grouped: false
           group_info:
@@ -3181,7 +3174,6 @@ display:
             multiple: false
             remember_roles:
               authenticated: authenticated
-              anonymous: '0'
             reduce: false
           is_grouped: false
           group_info:

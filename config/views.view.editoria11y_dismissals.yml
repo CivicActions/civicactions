@@ -1,5 +1,6 @@
+uuid: d1f6eafb-4d88-4274-94e1-86eae2592d82
 langcode: en
-status: true
+status: false
 dependencies:
   module:
     - editoria11y
@@ -763,7 +764,6 @@ display:
             multiple: false
             remember_roles:
               authenticated: authenticated
-              anonymous: '0'
             placeholder: ''
           is_grouped: false
           group_info:
@@ -803,7 +803,6 @@ display:
             multiple: false
             remember_roles:
               authenticated: authenticated
-              anonymous: '0'
             placeholder: ''
           is_grouped: false
           group_info:
@@ -843,7 +842,6 @@ display:
             multiple: false
             remember_roles:
               authenticated: authenticated
-              anonymous: '0'
             reduce: false
           is_grouped: false
           group_info:
@@ -885,10 +883,6 @@ display:
             multiple: false
             remember_roles:
               authenticated: authenticated
-              anonymous: '0'
-              administrator: '0'
-              author: '0'
-              editor: '0'
             reduce: false
           is_grouped: false
           group_info:
@@ -928,10 +922,6 @@ display:
             multiple: false
             remember_roles:
               authenticated: authenticated
-              anonymous: '0'
-              administrator: '0'
-              author: '0'
-              editor: '0'
             reduce: false
           is_grouped: false
           group_info:
@@ -971,7 +961,6 @@ display:
             multiple: false
             remember_roles:
               authenticated: authenticated
-              anonymous: '0'
             reduce: false
           is_grouped: false
           group_info:
@@ -1083,8 +1072,6 @@ display:
     position: 1
     display_options:
       title: 'Recent Editoria11y Dismissals'
-      block_description: 'Editoria11y - Recent dismissals'
-      block_category: Editoria11y
       fields:
         page_path:
           id: page_path
@@ -1486,6 +1473,8 @@ display:
       link_display: dismissals__page
       link_url: ''
       display_extenders: {  }
+      block_description: 'Editoria11y - Recent dismissals'
+      block_category: Editoria11y
     cache_metadata:
       max-age: -1
       contexts:
