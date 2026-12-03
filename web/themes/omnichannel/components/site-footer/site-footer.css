@@ -10,7 +10,7 @@
 .footer {
   background-color: var(--white);
   font-size: var(--size-4);
-  line-height: 22px;
+  line-height: var(----line-height-body);
 }
 
 .footer__inner {
@@ -163,7 +163,7 @@
 
   .menu--footer--wrapper a {
     font-size: var(--size-5);
-    line-height: 33.6px;
+    line-height: var(----line-height-body-large);
   }
 
   .footer__social {
