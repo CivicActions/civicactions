@@ -4,6 +4,16 @@ import path from 'node:path';
 // Trailer that marks commits made by the review environment config sync.
 export const SYNC_TRAILER = 'Config-Sync:';
 
+export const CREATE_COMMIT_MUTATION = `
+mutation($input: CreateCommitOnBranchInput!) {
+  createCommitOnBranch(input: $input) {
+    commit {
+      oid
+    }
+  }
+}
+`.trim();
+
 const STATES = new Set(['Different', 'Only in DB', 'Only in sync dir']);
 const CONFIG_NAME = /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/;
 
@@ -104,6 +114,60 @@ export function applyDrift({ drift, exportDir, configDir }) {
   return changed;
 }
 
+/**
+ * Builds the GitHub GraphQL request payload for `createCommitOnBranch`.
+ *
+ * Committing via the GraphQL API with a GitHub App installation token creates a
+ * GitHub-verified signed commit without managing a GPG key, and
+ * `expectedHeadOid` preserves non-forced push safety.
+ */
+export function buildCommitPayload({
+  repo,
+  branch,
+  expectedHeadOid,
+  changed,
+  configDir,
+  configPrefix = 'config',
+  headline,
+  body,
+}) {
+  const additions = [];
+  const deletions = [];
+  for (const { name, state } of changed) {
+    const filePath = path.join(configDir, `${name}.yml`);
+    const repoPath = `${configPrefix}/${name}.yml`;
+    if (state === 'Only in sync dir' && !fs.existsSync(filePath)) {
+      deletions.push({ path: repoPath });
+    } else {
+      additions.push({
+        path: repoPath,
+        contents: fs.readFileSync(filePath).toString('base64'),
+      });
+    }
+  }
+  const fileChanges = {};
+  if (additions.length > 0) {
+    fileChanges.additions = additions;
+  }
+  if (deletions.length > 0) {
+    fileChanges.deletions = deletions;
+  }
+  return {
+    query: CREATE_COMMIT_MUTATION,
+    variables: {
+      input: {
+        branch: {
+          repositoryNameWithOwner: repo,
+          branchName: branch,
+        },
+        expectedHeadOid,
+        message: { headline, body },
+        fileChanges,
+      },
+    },
+  };
+}
+
 function option(args, flag) {
   const index = args.indexOf(flag);
   if (index === -1 || index + 1 >= args.length) {
@@ -117,6 +181,9 @@ function option(args, flag) {
 //   apply --status <file> --export <dir> --config <dir>
 //                                                  Print {"drift": [...], "changed": [...]}.
 //                                                  Exits 3 if the drift does not round-trip.
+//   commit-payload --result <file> --config <dir> --repo <owner/repo> --branch <ref>
+//                  --head <oid> --headline <text> --body <text>
+//                                                  Print GraphQL createCommitOnBranch payload.
 //   is-sync-commit                                 Exit 0 if stdin is a sync commit message.
 if (process.argv[1] && process.argv[1].endsWith('config-sync.mjs')) {
   const [command, ...args] = process.argv.slice(2);
@@ -141,10 +208,22 @@ if (process.argv[1] && process.argv[1].endsWith('config-sync.mjs')) {
       }
       console.log(JSON.stringify({ drift, changed }, null, 2));
       process.exitCode = exitCode;
+    } else if (command === 'commit-payload') {
+      const { changed } = JSON.parse(fs.readFileSync(option(args, '--result'), 'utf8'));
+      const payload = buildCommitPayload({
+        repo: option(args, '--repo'),
+        branch: option(args, '--branch'),
+        expectedHeadOid: option(args, '--head'),
+        changed,
+        configDir: option(args, '--config'),
+        headline: option(args, '--headline'),
+        body: option(args, '--body'),
+      });
+      console.log(JSON.stringify(payload));
     } else if (command === 'is-sync-commit') {
       process.exitCode = isSyncCommit(fs.readFileSync(0, 'utf8')) ? 0 : 1;
     } else {
-      throw new Error(`Unknown command "${command}". Use drift, apply or is-sync-commit.`);
+      throw new Error(`Unknown command "${command}". Use drift, apply, commit-payload or is-sync-commit.`);
     }
   } catch (error) {
     console.error(`::error::${error.message}`);

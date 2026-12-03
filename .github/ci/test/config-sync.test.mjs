@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { applyDrift, isSyncCommit, parseConfigStatus, RoundTripError } from '../config-sync.mjs';
+import { applyDrift, buildCommitPayload, isSyncCommit, parseConfigStatus, RoundTripError } from '../config-sync.mjs';
 
 function dirs(exportFiles, configFiles) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'config-sync-'));
@@ -114,6 +114,47 @@ test('applyDrift: rejects an incomplete export', () => {
     () => applyDrift({ drift: [{ name: 'a.missing', state: 'Different' }], ...complete }),
     /export does not contain it/,
   );
+});
+
+test('buildCommitPayload: builds GraphQL additions and deletions with base64 contents', () => {
+  const { exportDir, configDir } = dirs(
+    { 'a.updated': 'new: 1\n', 'views.view.recreated': 'uuid: 1111\nstatus: false\n' },
+    { 'a.updated': 'old: 1\n', 'views.view.recreated': 'status: true\n', 'd.removed': 'gone: 1\n' },
+  );
+
+  const changed = applyDrift({
+    drift: [
+      { name: 'a.updated', state: 'Different' },
+      { name: 'views.view.recreated', state: 'Only in sync dir' },
+      { name: 'd.removed', state: 'Only in sync dir' },
+    ],
+    exportDir,
+    configDir,
+  });
+
+  const payload = buildCommitPayload({
+    repo: 'CivicActions/civicactions',
+    branch: 'dependabot/composer/drupal/editoria11y-3.0.15',
+    expectedHeadOid: '8bc984a6d2d848927cb3ae830d1cf3cb87194b8d',
+    changed,
+    configDir,
+    headline: 'chore(config): sync config after dependency update',
+    body: 'Config-Sync: https://example.com/run/1',
+  });
+
+  const { input } = payload.variables;
+  assert.deepEqual(input.branch, {
+    repositoryNameWithOwner: 'CivicActions/civicactions',
+    branchName: 'dependabot/composer/drupal/editoria11y-3.0.15',
+  });
+  assert.equal(input.expectedHeadOid, '8bc984a6d2d848927cb3ae830d1cf3cb87194b8d');
+  assert.deepEqual(input.fileChanges.additions, [
+    { path: 'config/a.updated.yml', contents: Buffer.from('new: 1\n').toString('base64') },
+    { path: 'config/views.view.recreated.yml', contents: Buffer.from('uuid: 1111\nstatus: false\n').toString('base64') },
+  ]);
+  assert.deepEqual(input.fileChanges.deletions, [
+    { path: 'config/d.removed.yml' },
+  ]);
 });
 
 test('isSyncCommit: detects the trailer only at the start of a line', () => {
