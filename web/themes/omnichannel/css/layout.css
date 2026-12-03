@@ -94,16 +94,11 @@
   inset-inline-start: var(--size-2);
   padding: var(--size-2) var(--size-4);
   transform: translateY(-200%);
-  color: var(--white);
-  background-color: var(--primary-blue);
 }
 
 .ca-skip-link:focus,
 .ca-skip-link:focus-visible {
   transform: translateY(0);
-  color: var(--white);
-  outline: var(--focus-outline-width) solid var(--accent-gold);
-  outline-offset: var(--focus-outline-offset);
 }
 
 .ca-page__main:focus {

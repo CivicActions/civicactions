@@ -76,14 +76,17 @@ export function applyDrift({ drift, exportDir, configDir }) {
     const exported = path.join(exportDir, `${name}.yml`);
     const committed = path.join(configDir, `${name}.yml`);
     if (state === 'Only in sync dir') {
-      if (fs.existsSync(exported)) {
-        throw new Error(`${name} is reported as only in the sync directory, but the export contains it.`);
+      if (!fs.existsSync(exported)) {
+        if (fs.existsSync(committed)) {
+          fs.unlinkSync(committed);
+          changed.push({ name, state });
+        }
+        continue;
       }
-      if (fs.existsSync(committed)) {
-        fs.unlinkSync(committed);
-        changed.push({ name, state });
-      }
-      continue;
+      // Drupal's StorageComparer puts UUID-mismatched (recreated) entities in
+      // both create and delete changelists; Drush config:status overwrites
+      // "Only in DB" with "Only in sync dir" even though active storage (and
+      // drush cex) still has the entity. Treat it as an update from the export.
     }
     if (!fs.existsSync(exported)) {
       throw new Error(`${name} is reported as "${state}", but the export does not contain it.`);
@@ -93,7 +96,7 @@ export function applyDrift({ drift, exportDir, configDir }) {
       continue;
     }
     fs.writeFileSync(committed, content);
-    changed.push({ name, state });
+    changed.push({ name, state: state === 'Only in sync dir' ? 'Recreated' : state });
   }
   if (drift.length > 0 && changed.length === 0) {
     throw new RoundTripError('Configuration differs on the site, but exporting it changes no files, so it does not round-trip.');

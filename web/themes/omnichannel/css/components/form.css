@@ -393,7 +393,7 @@ fieldset.captcha,
 .captcha .frc-banner a,
 .frc-banner a {
   text-decoration: none;
-  color: var(--gray-50, #757575);
+  color: var(--gray-70, #757575);
 }
 
 .captcha .frc-banner a:hover,
