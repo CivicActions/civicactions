@@ -72,6 +72,25 @@ test('applyDrift: copies only drifted items and deletes items only in git', () =
   assert.equal(read(configDir, 'c.unrelated'), "value: 'x'\n");
 });
 
+test('applyDrift: updates recreated entities misreported by Drush as Only in sync dir', () => {
+  // When an entity's UUID differs (or is missing in git), StorageComparer emits
+  // both create and delete, and Drush config:status reports "Only in sync dir"
+  // even though drush cex still exports the entity.
+  const { exportDir, configDir } = dirs(
+    { 'views.view.recreated': 'uuid: 1111-2222\nstatus: false\n' },
+    { 'views.view.recreated': 'status: true\n' },
+  );
+
+  const changed = applyDrift({
+    drift: [{ name: 'views.view.recreated', state: 'Only in sync dir' }],
+    exportDir,
+    configDir,
+  });
+
+  assert.deepEqual(changed, [{ name: 'views.view.recreated', state: 'Recreated' }]);
+  assert.equal(read(configDir, 'views.view.recreated'), 'uuid: 1111-2222\nstatus: false\n');
+});
+
 test('applyDrift: no drift changes nothing', () => {
   const { exportDir, configDir } = dirs({}, { 'a.same': 'x: 1\n' });
   assert.deepEqual(applyDrift({ drift: [], exportDir, configDir }), []);
