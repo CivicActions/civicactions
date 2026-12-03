@@ -64,20 +64,13 @@ a.ca-card:focus-visible {
 }
 
 .ca-card__title {
-  margin: 0;
-  color: var(--primary-blue, #162e51);
-  font-family: var(--font-heading, "Merriweather", Georgia, serif);
-  font-size: 20px;
+  font-size: var(--font-size-body-large);
   font-weight: 700;
-  line-height: 1.2;
 }
 
 .ca-card__body {
   margin: 8px 0 0;
   color: var(--gray-70, #454545);
-  font-family: var(--font-body, "Nunito", "Helvetica Neue", sans-serif);
-  font-size: 16px;
-  line-height: 1.4;
 }
 
 @media (max-width: 1200px) {
@@ -163,20 +156,13 @@ a.ca-card:focus-visible {
   }
 
   .ca-card__title {
-    margin: 0;
-    color: var(--primary-blue, #162e51);
-    font-family: var(--font-heading, "Merriweather", Georgia, serif);
-    font-size: 20px;
+    font-size: var(--font-size-body-large);
     font-weight: 700;
-    line-height: 1.2;
   }
 
   .ca-card__body {
     margin: 8px 0 0;
     color: var(--gray-70, #454545);
-    font-family: var(--font-body, "Nunito", "Helvetica Neue", sans-serif);
-    font-size: 16px;
-    line-height: 1.4;
   }
 
   @media (max-width: 1200px) {
