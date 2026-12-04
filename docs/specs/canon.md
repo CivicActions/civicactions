@@ -2,7 +2,7 @@
 
 Status: Active public technical canon (Live Production)
 Audience: Contributors working on the CivicActions homesite rebuild
-Last reviewed: 2026-11-18
+Last reviewed: 2026-12-04
 
 This document records the public-facing architecture, design-system rules, and component conventions for the homesite rebuild. It is intentionally distilled from project work rather than copied from internal discovery notes.
 
@@ -46,18 +46,21 @@ The Content SDC (`omnichannel:content`) styles rich-text prose within `@scope (.
 
 ### Button and interactive typography standards
 
-All interactive button elements sitewide (including Link Buttons, Hero action links, Primary Page CTA buttons, and standard Drupal Form/Webform submit buttons) standardize on Nunito typography (`var(--font-body)`) and sentence case, rendered as typed, superseding legacy Gatsby uppercase text-transform conventions (`MAHOM-1206`). Button geometry standardizes on pill borders (`border-radius: 30px`), consistent touch targets (minimum 44px), and accessible high-contrast focus rings (`3px solid var(--primary-blue)` with offset).
+All interactive button elements sitewide (including Link Buttons, Hero action links, Primary Page CTA buttons, and standard Drupal Form/Webform submit buttons) standardize on Nunito typography (`var(--font-body)`) and sentence case, rendered as typed, superseding legacy Gatsby uppercase text-transform conventions (`MAHOM-1206`). Geometry is defined in `css/components/button.css`:
+
+- **SDC buttons (`.ca-button`, `.ca-button--primary`, `.ca-button--secondary`):** `border-radius: 4px`, `min-height: 50px`, `12px 24px` padding, and `3px` focus outlines matching the button color (`var(--button-background)` / `var(--button-border)`).
+- **Drupal form and Webform buttons (`.button`, `.form-submit`):** Pill borders (`border-radius: 30px`), `min-height: 44px`, and accessible high-contrast focus rings (`3px solid var(--primary-blue)` with offset).
 
 ### System messages standards
 
 Drupal system messages render through `templates/misc/status-messages.html.twig` and `messages.css` in the Omnichannel theme, wrapped in `.ca-container[data-drupal-messages]`:
 
 - Layout uses the `.ca-container` max-width constraint (1200px) so messages align flush with the site logo and page content boundaries across viewports (`MAHOM-1207`). Inside already-constrained page layouts, padding resets prevent double gutters.
-- Messages support `status`, `warning`, and `error` types with distinct brand token backgrounds (`--gray-05` base, semantic border colors), accessible text contrast, and SVG status icons aligned with the message headline.
+- Messages support `status`, `warning`, and `error` types using dedicated tinted state backgrounds (`#f2f8f3`, `#fff9eb`, `#fdf2f2`, noted in `messages.css` as non-token shades), a `4px` inline-start accent border, `8px` border radius, accessible text contrast, and SVG status icons aligned with the message headline.
 
 ### Card icons and symbol catalog
 
-The Card SDC (`omnichannel:card`) consumes SVG icon symbols from the shared icon catalog (`omnichannel:icon`). The symbol catalog includes visual glyphs for services, public sector capabilities, and offering highlights (including accessibility, analytics, agile delivery, cloud, data, design, devops, engineering, governance, security, and user research). Icons use `currentColor` inheritance to adapt to light and dark card surfaces automatically.
+The Card SDC (`omnichannel:card`) consumes SVG icon symbols from the shared icon catalog (`omnichannel:icon`). The bundled 19-symbol catalog includes utility icons (`check`, `calendar`, `certificate`, `users`, `arrow`, `document`, `star`), service offering icons (`web-cms`, `it-modernization`, `data-services`, `product-design`, `security-compliance`, `workforce-dev`), and benefits icons (`health-benefits`, `401k-program`, `time-off`, `remote-life`, `annual-upgrades`, `family-friendly`). SVG paths in `omnichannel:icon` use `currentColor` so icons inherit the configured color token (`inherit` by default; `omnichannel:card` currently passes `color: 'primary-blue'`).
 
 ## Views listings and teaser rendering
 
@@ -75,9 +78,9 @@ The `civicactions_landing_page_views` module owns the Team, Editorial, News, Pub
 - The Case Studies listing (`.view-ca-case-studies`) adheres strictly to standard container bounds (`.ca-container`) across all viewports without negative margins, keeping grid teasers flush and aligned with the header and exposed filter content above.
 - Case Study, Person, and Editorial teaser SDCs default their title to an `h2` and expose a configurable `heading_level` prop (`2`–`6`) for layouts that need a different semantic level. Teaser title styling stays on component classes, so changing the heading tag preserves its visual typography. On listings such as `/case-studies`, teaser titles follow the page `h1` without skipping a heading level.
 
-The current local listing routes are `/team`, `/news`, `/publications`, `/case-studies`, and `/insights/articles`; `/blog` is not the configured local Articles route. On Live, these routes resolve to Canvas Page entities created by editorial authors, which override naked Views page routes. Placing the matching Views blocks (`ca_*_block_1`) and an authored H1 `page-title` component within these Canvas pages is the active architecture (demonstrated on `/team` with `ca_team-block-1`). MAHOM-1201 tracks separate landing pages for Articles, Insights, Highlights, and News. Sitewide footer menu links in `templates/partials/footer/menu.html.twig` map directly to canonical MVP routes (`/team/`, `/news/`, `https://reports.civicactions.com/2025`, `/services/`, `/case-studies/`, `/contracting/`, `/contact/`, `/insights/`, `/careers/`); dynamic Drupal menu block integration is deferred post-MVP.
+The current local listing routes are `/team`, `/news`, `/publications`, `/case-studies`, and `/insights/articles`; `/blog` is not the configured local Articles route. On Live, these routes resolve to Canvas Page entities created by editorial authors, which override naked Views page routes. Placing the matching Views blocks (`ca_*_block_1`) and an authored H1 `page-title` component within these Canvas pages is the active architecture (demonstrated on `/team` with `ca_team-block-1`). Separate landing pages for Articles, Insights, Highlights, and News were delivered via Canvas page composition under MAHOM-1201 (`Launch` in Jira). Sitewide footer navigation is wired to Drupal's menu system (`system.menu.footer` and `system.menu.footer-utility`, rendered through `omnichannel:site-footer` and `templates/navigation/menu--footer-utility.html.twig`, merged in `MAHOM-1208` / PR #110).
 
-The legacy `/feedback/` URL has been retired (unused since 2021) and is 301 redirected to `/contact/`. It is removed from footer bottom links (`bottom-links.html.twig`).
+The legacy `/feedback/` URL has been retired (unused since 2021) and is 301 redirected to `/contact/`. It is removed from the footer utility menu.
 
 ## Frontend form rendering standards
 
