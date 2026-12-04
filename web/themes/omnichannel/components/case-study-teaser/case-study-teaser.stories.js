@@ -32,3 +32,9 @@ export const NestedHeading = {
     heading_level: 3,
   },
 };
+
+export const WithoutImage = {
+  args: {
+    image: null,
+  },
+};
