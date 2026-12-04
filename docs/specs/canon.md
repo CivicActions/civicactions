@@ -2,7 +2,7 @@
 
 Status: Active public technical canon (Live Production)
 Audience: Contributors working on the CivicActions homesite rebuild
-Last reviewed: 2026-11-10
+Last reviewed: 2026-11-18
 
 This document records the public-facing architecture, design-system rules, and component conventions for the homesite rebuild. It is intentionally distilled from project work rather than copied from internal discovery notes.
 
@@ -46,7 +46,19 @@ The Content SDC (`omnichannel:content`) styles rich-text prose within `@scope (.
 
 ### Button and interactive typography standards
 
-All interactive button elements sitewide—including Link Buttons (`omnichannel:link-button`), Hero action links, Primary Page CTA buttons, and standard Drupal Form/Webform submit buttons (`.form-submit`, `.button`)—standardize on Nunito typography (`var(--font-body)`) and sentence case (rendered as typed), superseding legacy Gatsby uppercase text-transform conventions (`MAHOM-1206`). Button geometry standardizes on pill borders (`border-radius: 30px`), consistent touch targets (minimum 44px), and accessible high-contrast focus rings (`3px solid var(--primary-blue)` with offset).
+All interactive button elements sitewide (including Link Buttons, Hero action links, Primary Page CTA buttons, and standard Drupal Form/Webform submit buttons) standardize on Nunito typography (`var(--font-body)`) and sentence case, rendered as typed, superseding legacy Gatsby uppercase text-transform conventions (`MAHOM-1206`). Button geometry standardizes on pill borders (`border-radius: 30px`), consistent touch targets (minimum 44px), and accessible high-contrast focus rings (`3px solid var(--primary-blue)` with offset).
+
+### System messages standards
+
+Drupal system messages render through `block--system-messages-block.html.twig` and `messages.css` in the Omnichannel theme, wrapped in `.ca-messages`:
+
+- Layout uses the `.ca-container` max-width constraint (1200px) so messages align flush with the site logo and page content boundaries across viewports (`MAHOM-1207`).
+- Messages support `status`, `warning`, and `error` types with distinct brand token backgrounds (`--gray-05` base, semantic border colors), accessible text contrast, and SVG status icons aligned with the message headline.
+- Scoped styling under `@scope (.ca-messages)` prevents message rules from bleeding into administrative overlays or editing interfaces.
+
+### Card icons and symbol catalog
+
+The Card SDC (`omnichannel:card`) consumes SVG icon symbols from the shared icon catalog (`omnichannel:icon`). The symbol catalog includes visual glyphs for services, public sector capabilities, and offering highlights (including accessibility, analytics, agile delivery, cloud, data, design, devops, engineering, governance, security, and user research). Icons use `currentColor` inheritance to adapt to light and dark card surfaces automatically.
 
 ## Views listings and teaser rendering
 
@@ -78,7 +90,7 @@ Form styling in `web/themes/omnichannel/css/components/form.css`, `button.css`, 
 - **Buttons:** `.button`, `.button--primary`, and `.form-submit` use pill geometry (`border-radius: 30px`), `var(--primary-red)` background, `14px 28px` padding, Nunito bold typography, a `-1px` hover lift, and accessible `3px` focus rings (`var(--primary-blue)`).
 - **Labels & required markers:** Labels render in Nunito 18px (`1.125rem`) bold (`var(--primary-blue, #162e51)`). Required fields append a red asterisk icon (`.form-required::after`).
 - **Validation & error states:** Fields with errors switch to a red border (`var(--primary-red)`) with an inline error message (`.form-item--error-message`) displaying the error icon.
-- **Contact form layout (`.webform-submission-contact-form`, `.ca-form--contact`):** Form container is capped at `955px` centered width. At tablet/desktop (`min-width: 768px`), fields render in a 2-column grid (`column-gap: var(--size-12, 3rem)`, `row-gap: var(--size-8, 2rem)`) with Name and Subject/Organization in Row 1, full-width Email and Message in Rows 2 and 3, and a right-aligned pill submit button in Row 4. Submissions currently route to the site default address (`homesite@mg.civicactions.net`), with routing to `sales@civicactions.com` pending confirmation as a post-launch follow-up.
+- **Contact form layout (`.webform-submission-contact-form`, `.ca-form--contact`):** Form container is capped at `955px` centered width. At tablet/desktop (`min-width: 768px`), fields render in a 2-column grid (`column-gap: var(--size-12, 3rem)`, `row-gap: var(--size-8, 2rem)`) with Name and Subject/Organization in Row 1, full-width Email and Message in Rows 2 and 3, and a right-aligned pill submit button in Row 4. Submissions route through Drupal Webform handlers to configured recipient addresses.
 - **DITAP form (`.webform-submission-ditap-rfi-form`):** The DITAP Request for Information form is configured via Webform (`config/webform.webform.ditap_rfi.yml`) and styled using the same base form primitives and button components.
 
 ## Full node rendering standards
@@ -244,13 +256,3 @@ Controlled via repository variables:
 - **Link health monitoring:** The `linkchecker` contrib module is installed and configured (`config/linkchecker.settings.yml`) with scan frequencies tuned for low-traffic sites to proactively catch and remediate broken internal links and migrated references (such as legacy press releases pointing to `/news`).
 - **Medium blog continuity:** The external Medium blog remains active to preserve search engine authority and inbound backlink equity. Migrated Medium slug-hash paths are redirected to matching editorial articles via Drupal 301 redirects (`drush civicactions:medium-legacy-redirects`). Any host-level redirect from `blog.civicactions.com` is tracked separately as a domain switchover action.
 - **Legacy Gatsby redirects:** Historical Gatsby site paths are ported over to Drupal redirect entities, excluding any legacy paths that would shadow newly authored content.
-
-## Known post-launch investigations
-
-- **Insights landing page redesign:** The `/insights` route currently combines news and articles views and is undergoing redesign to cleanly separate content subtypes and topic feeds.
-- **Firefox FOUC:** An intermittent flash of unstyled content during initial page rendering in Firefox is under investigation.
-- **Mailchimp notification audit:** Legacy notification hooks are being audited to eliminate extraneous external service alerts.
-- **Drupal system messages theming:** Aligning status, warning, and error messages (`messages.css`) with CivicActions brand tokens, Nunito typography, and accessible iconography.
-- **Editorial image style derivative generation:** Investigating missing or broken image style previews for `1312x738` and `1800x1080` derivatives in media selection.
-- **Article body copy deduplication:** Cleaning up redundant legacy dates and author bylines pasted directly into editorial article body fields that duplicate the theme's native node header metadata.
-- **CI/CD test automation gates:** Tuning Playwright visual regression test (VRT) stability on multidev environments and configuring axe accessibility scans to fail pull request builds on WCAG violations.
