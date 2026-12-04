@@ -60,7 +60,7 @@ The homesite team audited all 39 legacy components and patterns against public p
 | **`icons.js`** | Scalable SVG icons for offering highlights. Pure Twig symbol catalog with brand tokens. | **Merged** | `omnichannel:icon` | MAHOM-1184 (PR #34) | Done |
 | **`/team` Views Listing** | Views grid for `/team` defaulting to current members with internal/external filter hidden. Cards remain unlinked for MVP. Placed as a block view on the Canvas page below the Hero. | **Merged (PR #40 / MAHOM-1202 in PR #50)** | `views.view.ca_team` in `civicactions_landing_page_views` | MAHOM-1185, MAHOM-1202 | Done |
 | **Editorial Views Listings** | Articles, News, and Publications listings render configured teaser SDCs. Current editorial routes include `/news`, `/publications`, and `/insights/articles`. | **Merged; Publications content follow-up remains** | `views.view.ca_articles`, `ca_news`, and `ca_publications` | MAHOM-1185, PR #40 | Done |
-| **Editorial subtype landing pages** | Provide separate landing pages for Articles, Insights, Highlights, and News to support distinct URL structures and breadcrumbs. | **Merged** | Editorial Views and Canvas page composition | MAHOM-1201 | Done |
+| **Editorial subtype landing pages** | Provide separate landing pages for Articles, Insights, Highlights, and News to support distinct URL structures and breadcrumbs. | **In Progress / Editorial** | Editorial Views and Canvas page composition | MAHOM-1201 | TBD |
 | **Case Study Node Template** | Rebuilt node theming for case studies matching the Omnichannel design tokens and SDC primitives. | **Merged (PR #45 / PR #48)** | `node--case-study.html.twig` & `case-study-header` | MAHOM-1162 | Done |
 | **Case Studies Grid Listing** | Responsive teaser grid at `/case-studies` rendering `case-study-teaser` cards with category filters. | **Merged** | `views.view.ca_case_studies` | MAHOM-1185, PR #40 | Done |
 | **`sidebar.js`** | Legacy sticky sidebar. Replaced by Section SDC anchor jump links (`#web-cms`, etc.) on landing pages. | **De-scoped** | Replaced by Section SDC jump anchors | MAHOM-1183 | N/A |
@@ -145,7 +145,7 @@ The Storybook parity fixtures for this batch cover seven page archetypes: Homepa
   - Provide editorial listings on `/news`, `/publications`, and `/insights/articles` using the configured Article, News, and Publications Views and `editorial-teaser` modes.
   - Render Person, Editorial, and Case Study teaser view modes through the existing Omnichannel SDCs, with responsive grid styling and bundle-specific field/media prop mapping in the theme.
   - Confirm public anonymous view permissions for taxonomy vocabularies.
-- **Outcome:** PR #40 merged and MAHOM-1185 is resolved in Jira. Listing Views for `/team`, `/news`, `/insights/articles`, and `/case-studies` render migrated content through configured teaser SDCs. Separate editorial subtype landing pages for Articles, Insights, Highlights, and News were delivered under MAHOM-1201.
+- **Outcome:** PR #40 merged and MAHOM-1185 is resolved in Jira. Listing Views for `/team`, `/news`, `/insights/articles`, and `/case-studies` render migrated content through configured teaser SDCs. Separate editorial subtype landing pages for Articles, Insights, Highlights, and News are tracked under MAHOM-1201 via Canvas page composition.
 
 ### Phase 5: Case Studies 1:1 Structured Reproduction (MAHOM-1186) - Declined
 

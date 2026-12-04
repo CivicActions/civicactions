@@ -50,11 +50,10 @@ All interactive button elements sitewide (including Link Buttons, Hero action li
 
 ### System messages standards
 
-Drupal system messages render through `block--system-messages-block.html.twig` and `messages.css` in the Omnichannel theme, wrapped in `.ca-messages`:
+Drupal system messages render through `templates/misc/status-messages.html.twig` and `messages.css` in the Omnichannel theme, wrapped in `.ca-container[data-drupal-messages]`:
 
-- Layout uses the `.ca-container` max-width constraint (1200px) so messages align flush with the site logo and page content boundaries across viewports (`MAHOM-1207`).
+- Layout uses the `.ca-container` max-width constraint (1200px) so messages align flush with the site logo and page content boundaries across viewports (`MAHOM-1207`). Inside already-constrained page layouts, padding resets prevent double gutters.
 - Messages support `status`, `warning`, and `error` types with distinct brand token backgrounds (`--gray-05` base, semantic border colors), accessible text contrast, and SVG status icons aligned with the message headline.
-- Scoped styling under `@scope (.ca-messages)` prevents message rules from bleeding into administrative overlays or editing interfaces.
 
 ### Card icons and symbol catalog
 
