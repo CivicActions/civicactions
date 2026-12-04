@@ -1424,17 +1424,17 @@
         },
         {
             "name": "drupal/ai_agents",
-            "version": "1.3.5",
+            "version": "1.3.6",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/ai_agents.git",
-                "reference": "1.3.5"
+                "reference": "1.3.6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/ai_agents-1.3.5.zip",
-                "reference": "1.3.5",
-                "shasum": "8f7a4107ff446190c594b1a70e2fed9575825324"
+                "url": "https://ftp.drupal.org/files/projects/ai_agents-1.3.6.zip",
+                "reference": "1.3.6",
+                "shasum": "c8da0ce2393aa910d128c9437b569689234ba448"
             },
             "require": {
                 "drupal/ai": "^1.4.0",
@@ -1452,8 +1452,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "1.3.5",
-                    "datestamp": "1788346873",
+                    "version": "1.3.6",
+                    "datestamp": "1796305574",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -1501,6 +1501,7 @@
             "description": "Allows AI agents to be used on Drupal websites to do changes and lookup things.",
             "homepage": "https://www.drupal.org/project/ai_agents",
             "keywords": [
+                "Administration tools",
                 "Drupal"
             ],
             "support": {
@@ -2589,17 +2590,17 @@
         },
         {
             "name": "drupal/coffee",
-            "version": "2.0.1",
+            "version": "2.0.2",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/coffee.git",
-                "reference": "2.0.1"
+                "reference": "2.0.2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/coffee-2.0.1.zip",
-                "reference": "2.0.1",
-                "shasum": "cc19f67fbf48c5946f8053093e100cbd07e96167"
+                "url": "https://ftp.drupal.org/files/projects/coffee-2.0.2.zip",
+                "reference": "2.0.2",
+                "shasum": "d4319264d380fa7a670c987fede8cea61a287e79"
             },
             "require": {
                 "drupal/core": "^10.2 || ^11.0"
@@ -2607,8 +2608,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "2.0.1",
-                    "datestamp": "1736247807",
+                    "version": "2.0.2",
+                    "datestamp": "1796233062",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -2652,6 +2653,7 @@
             "description": "Provides an Alfred like search box to navigate within your site.",
             "homepage": "https://drupal.org/project/coffee",
             "keywords": [
+                "Administration tools",
                 "Drupal"
             ],
             "support": {
@@ -3643,35 +3645,35 @@
         },
         {
             "name": "drupal/easy_encryption",
-            "version": "1.0.5",
+            "version": "1.1.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/easy_encryption.git",
-                "reference": "1.0.5"
+                "reference": "1.1.0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/easy_encryption-1.0.5.zip",
-                "reference": "1.0.5",
-                "shasum": "04dc80bd70f4b60c8968b07e21f1cd592cdab07d"
+                "url": "https://ftp.drupal.org/files/projects/easy_encryption-1.1.0.zip",
+                "reference": "1.1.0",
+                "shasum": "445bafc06e773d231573d2adb514dfa447864cf2"
             },
             "require": {
-                "drupal/core": "^11.2",
-                "drupal/key": "^1.22",
-                "paragonie/sodium_compat": "^2.4"
+                "drupal/core": "^11.3 || ^12",
+                "drupal/key": "^1.23",
+                "paragonie/sodium_compat": "^2.4",
+                "php": ">=8.3"
             },
             "conflict": {
                 "drush/drush": "<13.7"
             },
             "require-dev": {
-                "drupal/config_inspector": "^2.1",
-                "drush/drush": "^13.7"
+                "drupal/config_inspector": "^2.1"
             },
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "1.0.5",
-                    "datestamp": "1792840180",
+                    "version": "1.1.0",
+                    "datestamp": "1796247540",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -4118,29 +4120,29 @@
         },
         {
             "name": "drupal/field_validation",
-            "version": "3.0.0",
+            "version": "3.0.1",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/field_validation.git",
-                "reference": "3.0.0"
+                "reference": "3.0.1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/field_validation-3.0.0.zip",
-                "reference": "3.0.0",
-                "shasum": "01cc1a1221bef003e2709e2ed455a4714d0805c0"
+                "url": "https://ftp.drupal.org/files/projects/field_validation-3.0.1.zip",
+                "reference": "3.0.1",
+                "shasum": "48217ea0a95e207bbd8799723665eddaff2f497e"
             },
             "require": {
-                "drupal/core": "^10.2 || ^11",
-                "php": "^8.0",
-                "symfony/expression-language": "^6.3 || ^7",
-                "symfony/intl": "^6.3 || ^7"
+                "drupal/core": "^10.3 || ^11 || ^12",
+                "php": ">=8.1",
+                "symfony/expression-language": "^6.4 || ^7.3 || ^8",
+                "symfony/intl": "^6.4 || ^7.3 || ^8"
             },
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "3.0.0",
-                    "datestamp": "1790848976",
+                    "version": "3.0.1",
+                    "datestamp": "1796282273",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -4171,6 +4173,10 @@
             ],
             "description": "Field validation allow you add constraint to field by UI.",
             "homepage": "https://drupal.org/project/field_validation",
+            "keywords": [
+                "Content editing experience",
+                "Minimally maintained"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/field_validation"
             }
@@ -5339,17 +5345,17 @@
         },
         {
             "name": "drupal/markdownify",
-            "version": "1.2.0",
+            "version": "1.3.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/markdownify.git",
-                "reference": "1.2.0"
+                "reference": "1.3.0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/markdownify-1.2.0.zip",
-                "reference": "1.2.0",
-                "shasum": "931e1f50d32e7ca8aec7f5f0a10a3b16a9e668a5"
+                "url": "https://ftp.drupal.org/files/projects/markdownify-1.3.0.zip",
+                "reference": "1.3.0",
+                "shasum": "1e464337df3d608f247720f07006a8bf577f0aa7"
             },
             "require": {
                 "drupal/core": "^9 || ^10 || ^11",
@@ -5361,8 +5367,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "1.2.0",
-                    "datestamp": "1787109623",
+                    "version": "1.3.0",
+                    "datestamp": "1796095071",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -5410,6 +5416,10 @@
             ],
             "description": "Markdownify module for Drupal - Provides Markdown versions of content.",
             "homepage": "https://www.drupal.org/project/markdownify",
+            "keywords": [
+                "Actively maintained",
+                "Content display"
+            ],
             "support": {
                 "source": "https://www.drupal.org/project/markdownify",
                 "issues": "https://www.drupal.org/project/issues/markdownify"
@@ -5528,20 +5538,20 @@
         },
         {
             "name": "drupal/metatag",
-            "version": "2.2.7",
+            "version": "2.2.8",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/metatag.git",
-                "reference": "2.2.7"
+                "reference": "2.2.8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/metatag-2.2.7.zip",
-                "reference": "2.2.7",
-                "shasum": "c7516fb9e396af39b4f8b1b962873558552e31d6"
+                "url": "https://ftp.drupal.org/files/projects/metatag-2.2.8.zip",
+                "reference": "2.2.8",
+                "shasum": "2af8768009977bcd028917cbe670188ab9c7af5e"
             },
             "require": {
-                "drupal/core": "^10.3 || ^11",
+                "drupal/core": "^10.3 || ^11 || ^12",
                 "drupal/token": "^1.17"
             },
             "conflict": {
@@ -5565,8 +5575,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "2.2.7",
-                    "datestamp": "1794448328",
+                    "version": "2.2.8",
+                    "datestamp": "1796125836",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -5869,17 +5879,17 @@
         },
         {
             "name": "drupal/modeler_api",
-            "version": "1.1.7",
+            "version": "1.1.8",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/modeler_api.git",
-                "reference": "1.1.7"
+                "reference": "1.1.8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/modeler_api-1.1.7.zip",
-                "reference": "1.1.7",
-                "shasum": "e479019d34ec8c61d0b19a5e8d90b75677da753f"
+                "url": "https://ftp.drupal.org/files/projects/modeler_api-1.1.8.zip",
+                "reference": "1.1.8",
+                "shasum": "d4e9bcdb780aad406b885cda790e4dc4417a22d5"
             },
             "require": {
                 "drupal/core": "^11.3 || ^12.0",
@@ -5888,8 +5898,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "1.1.7",
-                    "datestamp": "1789545358",
+                    "version": "1.1.8",
+                    "datestamp": "1796134604",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -5916,6 +5926,10 @@
             ],
             "description": "Provides an API for modules to use modelers like BPMN.iO",
             "homepage": "https://www.drupal.org/project/modeler_api",
+            "keywords": [
+                "Actively maintained",
+                "Developer tools"
+            ],
             "support": {
                 "source": "https://drupal.org/project/modeler_api",
                 "issues": "https://drupal.org/project/issues/modeler_api"
@@ -6097,17 +6111,17 @@
         },
         {
             "name": "drupal/pantheon_secrets",
-            "version": "1.1.1",
+            "version": "1.1.2",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/pantheon_secrets.git",
-                "reference": "1.1.1"
+                "reference": "1.1.2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/pantheon_secrets-1.1.1.zip",
-                "reference": "1.1.1",
-                "shasum": "d01ce4d393ee33a75f6b5aac11b0c24205f173e9"
+                "url": "https://ftp.drupal.org/files/projects/pantheon_secrets-1.1.2.zip",
+                "reference": "1.1.2",
+                "shasum": "5e4e8123afb22253e6202979be390b328b4a81de"
             },
             "require": {
                 "drupal/core": "^10 || ^11 || ^12",
@@ -6123,8 +6137,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "1.1.1",
-                    "datestamp": "1793905853",
+                    "version": "1.1.2",
+                    "datestamp": "1796075792",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -6177,6 +6191,10 @@
             ],
             "description": "Pantheon secrets integration with the Key module",
             "homepage": "https://www.drupal.org/project/pantheon_secrets",
+            "keywords": [
+                "Actively maintained",
+                "Integrations"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/pantheon_secrets"
             }
@@ -6394,17 +6412,17 @@
         },
         {
             "name": "drupal/samlauth",
-            "version": "3.15.0",
+            "version": "3.17.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/samlauth.git",
-                "reference": "8.x-3.15"
+                "reference": "8.x-3.17"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/samlauth-8.x-3.15.zip",
-                "reference": "8.x-3.15",
-                "shasum": "506dce1890ec3dc889d1546396357266b002c7aa"
+                "url": "https://ftp.drupal.org/files/projects/samlauth-8.x-3.17.zip",
+                "reference": "8.x-3.17",
+                "shasum": "6855f4f3148051496017c6ebc2c7aa2899b01d65"
             },
             "require": {
                 "drupal/core": "^10.3 || ^11 || ^12",
@@ -6418,8 +6436,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "8.x-3.15",
-                    "datestamp": "1796050745",
+                    "version": "8.x-3.17",
+                    "datestamp": "1796227067",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -6872,30 +6890,30 @@
         },
         {
             "name": "drupal/symfony_mailer_lite",
-            "version": "2.0.4",
+            "version": "2.0.5",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/symfony_mailer_lite.git",
-                "reference": "2.0.4"
+                "reference": "2.0.5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/symfony_mailer_lite-2.0.4.zip",
-                "reference": "2.0.4",
-                "shasum": "933e32f8498bffda95773ecbda130df2c18a2c43"
+                "url": "https://ftp.drupal.org/files/projects/symfony_mailer_lite-2.0.5.zip",
+                "reference": "2.0.5",
+                "shasum": "56cb4992f18d1499239cf3926a78c46224f74094"
             },
             "require": {
-                "drupal/core": "^10.1 || ^11",
+                "drupal/core": "^10.3 || ^11 || ^12",
                 "drupal/mailsystem": "^4.4",
                 "html2text/html2text": "^4.0.1",
-                "symfony/mailer": "^6.4 || ^7.1",
+                "symfony/mailer": "^6.4 || ^7.1 || ^8",
                 "tijsverkoyen/css-to-inline-styles": "^2.2"
             },
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "2.0.4",
-                    "datestamp": "1762365957",
+                    "version": "2.0.5",
+                    "datestamp": "1796132746",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -6914,6 +6932,10 @@
             ],
             "description": "Drupal Symfony Mailer Lite",
             "homepage": "https://www.drupal.org/project/symfony_mailer_lite",
+            "keywords": [
+                "Actively maintained",
+                "Integrations"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/symfony_mailer_lite"
             }
@@ -7186,22 +7208,23 @@
         },
         {
             "name": "drupal/trash",
-            "version": "3.1.3",
+            "version": "3.1.4",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/trash.git",
-                "reference": "3.1.3"
+                "reference": "3.1.4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/trash-3.1.3.zip",
-                "reference": "3.1.3",
-                "shasum": "a31520dc49bab8f0fa9764493d7d13f94c926741"
+                "url": "https://ftp.drupal.org/files/projects/trash-3.1.4.zip",
+                "reference": "3.1.4",
+                "shasum": "227c7c370f19a1039b228e3a795af345c150af4c"
             },
             "require": {
                 "drupal/core": "^11.3.3 | ^12"
             },
             "conflict": {
+                "drupal/wse": "<3.0.0-alpha6",
                 "drush/drush": "<12.5.1"
             },
             "require-dev": {
@@ -7218,8 +7241,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "3.1.3",
-                    "datestamp": "1795715595",
+                    "version": "3.1.4",
+                    "datestamp": "1796408586",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -8809,16 +8832,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.10.10",
+            "version": "2.10.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "3e956235b26ea34ea721a302e27eae9a32cb9ef0"
+                "reference": "6b3e51fc89ef73ae5f0178ebe4e426492c230c07"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/3e956235b26ea34ea721a302e27eae9a32cb9ef0",
-                "reference": "3e956235b26ea34ea721a302e27eae9a32cb9ef0",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/6b3e51fc89ef73ae5f0178ebe4e426492c230c07",
+                "reference": "6b3e51fc89ef73ae5f0178ebe4e426492c230c07",
                 "shasum": ""
             },
             "require": {
@@ -8912,7 +8935,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-26T14:08:53+00:00"
+            "time": "2026-12-01T12:13:14+00:00"
         },
         {
             "name": "league/config",
@@ -10032,16 +10055,16 @@
         },
         {
             "name": "paragonie/sodium_compat",
-            "version": "v2.5.2",
+            "version": "v2.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/paragonie/sodium_compat.git",
-                "reference": "3246b36803c177847e677862fedeb7f937869adb"
+                "reference": "ad6a71286e641f051f835fa187caee2b8d6ceca3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/paragonie/sodium_compat/zipball/3246b36803c177847e677862fedeb7f937869adb",
-                "reference": "3246b36803c177847e677862fedeb7f937869adb",
+                "url": "https://api.github.com/repos/paragonie/sodium_compat/zipball/ad6a71286e641f051f835fa187caee2b8d6ceca3",
+                "reference": "ad6a71286e641f051f835fa187caee2b8d6ceca3",
                 "shasum": ""
             },
             "require": {
@@ -10122,9 +10145,9 @@
             ],
             "support": {
                 "issues": "https://github.com/paragonie/sodium_compat/issues",
-                "source": "https://github.com/paragonie/sodium_compat/tree/v2.5.2"
+                "source": "https://github.com/paragonie/sodium_compat/tree/v2.6.1"
             },
-            "time": "2026-08-18T23:46:48+00:00"
+            "time": "2026-12-04T15:27:20+00:00"
         },
         {
             "name": "pear/archive_tar",
@@ -11935,16 +11958,16 @@
         },
         {
             "name": "symfony/css-selector",
-            "version": "v7.4.18",
+            "version": "v7.4.22",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/css-selector.git",
-                "reference": "fecf40067fc8d8880ea87b8ac227600b9aadd1d0"
+                "reference": "4cdbb4a575111d771791339a9d5231155918f699"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/css-selector/zipball/fecf40067fc8d8880ea87b8ac227600b9aadd1d0",
-                "reference": "fecf40067fc8d8880ea87b8ac227600b9aadd1d0",
+                "url": "https://api.github.com/repos/symfony/css-selector/zipball/4cdbb4a575111d771791339a9d5231155918f699",
+                "reference": "4cdbb4a575111d771791339a9d5231155918f699",
                 "shasum": ""
             },
             "require": {
@@ -11980,7 +12003,7 @@
             "description": "Converts CSS selectors to XPath expressions",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/css-selector/tree/v7.4.18"
+                "source": "https://github.com/symfony/css-selector/tree/v7.4.22"
             },
             "funding": [
                 {
@@ -12000,7 +12023,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-23T10:03:40+00:00"
+            "time": "2026-10-18T14:39:27+00:00"
         },
         {
             "name": "symfony/dependency-injection",
@@ -17596,21 +17619,21 @@
         },
         {
             "name": "phpspec/prophecy",
-            "version": "v1.26.1",
+            "version": "v1.27.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpspec/prophecy.git",
-                "reference": "09c2e5949d676286358a62af818f8407167a9dd6"
+                "reference": "d9204008a440fb5356ed9904cf59dda034b347c1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpspec/prophecy/zipball/09c2e5949d676286358a62af818f8407167a9dd6",
-                "reference": "09c2e5949d676286358a62af818f8407167a9dd6",
+                "url": "https://api.github.com/repos/phpspec/prophecy/zipball/d9204008a440fb5356ed9904cf59dda034b347c1",
+                "reference": "d9204008a440fb5356ed9904cf59dda034b347c1",
                 "shasum": ""
             },
             "require": {
                 "doctrine/instantiator": "^1.2 || ^2.0",
-                "php": "8.2.* || 8.3.* || 8.4.* || 8.5.*",
+                "php": "8.2.* || 8.3.* || 8.4.* || 8.5.* || 8.6.*",
                 "phpdocumentor/reflection-docblock": "^5.2 || ^6.0",
                 "sebastian/comparator": "^3.0 || ^4.0 || ^5.0 || ^6.0 || ^7.0 || ^8.0",
                 "sebastian/recursion-context": "^3.0 || ^4.0 || ^5.0 || ^6.0 || ^7.0 || ^8.0",
@@ -17661,9 +17684,9 @@
             ],
             "support": {
                 "issues": "https://github.com/phpspec/prophecy/issues",
-                "source": "https://github.com/phpspec/prophecy/tree/v1.26.1"
+                "source": "https://github.com/phpspec/prophecy/tree/v1.27.0"
             },
-            "time": "2026-04-13T14:35:16+00:00"
+            "time": "2026-12-01T12:34:35+00:00"
         },
         {
             "name": "phpspec/prophecy-phpunit",
@@ -17770,16 +17793,16 @@
         },
         {
             "name": "phpstan/phpdoc-parser",
-            "version": "2.5.1",
+            "version": "2.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpstan/phpdoc-parser.git",
-                "reference": "839c252522bb9d2be16ce89d99487d2a75eadc8e"
+                "reference": "1bc0488cf416c438c4b2194bebf57840f16c1eb6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpdoc-parser/zipball/839c252522bb9d2be16ce89d99487d2a75eadc8e",
-                "reference": "839c252522bb9d2be16ce89d99487d2a75eadc8e",
+                "url": "https://api.github.com/repos/phpstan/phpdoc-parser/zipball/1bc0488cf416c438c4b2194bebf57840f16c1eb6",
+                "reference": "1bc0488cf416c438c4b2194bebf57840f16c1eb6",
                 "shasum": ""
             },
             "require": {
@@ -17811,9 +17834,9 @@
             "description": "PHPDoc parser with support for nullable, intersection and generic types",
             "support": {
                 "issues": "https://github.com/phpstan/phpdoc-parser/issues",
-                "source": "https://github.com/phpstan/phpdoc-parser/tree/2.5.1"
+                "source": "https://github.com/phpstan/phpdoc-parser/tree/2.6.1"
             },
-            "time": "2026-11-28T13:46:42+00:00"
+            "time": "2026-12-03T16:54:54+00:00"
         },
         {
             "name": "phpstan/phpstan",
