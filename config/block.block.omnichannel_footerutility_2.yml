@@ -1,6 +1,6 @@
 uuid: b494f12c-9650-4fec-b989-beab52dc516d
 langcode: en
-status: true
+status: false
 dependencies:
   config:
     - system.menu.footer-utility
@@ -10,7 +10,7 @@ dependencies:
     - omnichannel
 id: omnichannel_footerutility_2
 theme: omnichannel
-region: footer_bottom
+region: sidebar_first
 weight: 0
 provider: null
 plugin: 'system_menu_block:footer-utility'
