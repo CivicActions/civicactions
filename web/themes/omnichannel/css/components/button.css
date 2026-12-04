@@ -19,9 +19,8 @@
   text-decoration: none;
   border: 2px solid transparent;
   border-radius: 4px;
-  font-size: 18px;
+  font-size: var(--button-font-size);
   font-weight: 700;
-  line-height: 1.2;
   max-width: 100%;
 
   /* Default primary button styles. */
