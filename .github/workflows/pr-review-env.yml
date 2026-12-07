@@ -155,6 +155,11 @@ jobs:
           # 4. Wait for workflows & verify HTTP 200
           wait_workflows "${ENV_NAME}"
           ENV_URL=$(env_url "${ENV_NAME}")
+          if env_unknown_site "${ENV_NAME}"; then
+            echo "stage=environment check (Pantheon serves \"Unknown Site\"; comment /recreate-review-env)" >> "$GITHUB_OUTPUT"
+            echo "::error::Pantheon reported ${ENV_NAME} as deployed, but serves \"404 - Unknown Site\" for it: an earlier create failed. Comment /recreate-review-env to rebuild it."
+            exit 1
+          fi
           echo "Pinging ${ENV_URL}..."
           curl -sSf -m 30 "${ENV_URL}" >/dev/null
 
