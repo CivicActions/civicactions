@@ -9,6 +9,13 @@ env_url() {
   echo "https://${env}-${SITE}.pantheonsite.io"
 }
 
+# Succeeds when Pantheon serves its own "404 - Unknown Site" page for an
+# environment. A failed create can leave a multidev that is listed, and even
+# reports later code syncs as successful deployments, with no site behind it.
+env_unknown_site() {
+  grep -qi '<title>404 - Unknown site' <<< "$(curl -s -m 30 "$(env_url "$1")/")"
+}
+
 # Fetch the deployed git commit SHA for dev, test, or live from code-log
 env_sha() {
   local env="$1"
@@ -31,24 +38,34 @@ except Exception:
 "
 }
 
-# Print "<sha> <state>" for the most recent GitHub deployment of an environment.
-# Pantheon's GitHub app records a deployment for each build with the exact
-# commit it deployed and an in_progress/success/failure status. The state is
-# "pending" when no status has been posted yet; prints nothing if there is no
-# deployment. Uses DEPLOYMENTS_TOKEN when set, otherwise GH_TOKEN.
-latest_deployment() {
+# Print "<sha> <state> <updated_at>" for the most recent GitHub deployment of
+# an environment. Pantheon's GitHub app records a deployment for each build with
+# the exact commit it deployed and an in_progress/success/failure status;
+# updated_at is when its latest status was posted (when a finished build
+# finished). The state is "pending" when no status has been posted yet; prints
+# nothing if there is no deployment. Uses DEPLOYMENTS_TOKEN when set, otherwise
+# GH_TOKEN.
+deployment_info() {
   local env="$1"
   local repo="${REPO:-${GITHUB_REPOSITORY}}"
   local token="${DEPLOYMENTS_TOKEN:-${GH_TOKEN:-}}"
-  local dep id sha state
+  local dep id sha status
   dep=$(GH_TOKEN="${token}" gh api "repos/${repo}/deployments?environment=${env}&per_page=1" \
-    -q '.[0] | select(.) | "\(.id) \(.sha)"') || return 1
+    -q '.[0] | select(.) | "\(.id) \(.sha) \(.created_at)"') || return 1
   [[ -z "${dep}" ]] && return 0
-  id="${dep%% *}"
-  sha="${dep##* }"
-  state=$(GH_TOKEN="${token}" gh api "repos/${repo}/deployments/${id}/statuses?per_page=1" \
-    -q '.[0].state // "pending"') || return 1
-  echo "${sha} ${state}"
+  read -r id sha created <<< "${dep}"
+  status=$(GH_TOKEN="${token}" gh api "repos/${repo}/deployments/${id}/statuses?per_page=1" \
+    -q '.[0] | select(.) | "\(.state) \(.created_at)"') || return 1
+  echo "${sha} ${status:-pending ${created}}"
+}
+
+# Print "<sha> <state>" for the most recent GitHub deployment of an environment
+# (see deployment_info).
+latest_deployment() {
+  local info
+  info=$(deployment_info "$1") || return 1
+  [[ -n "${info}" ]] && echo "${info% *}"
+  return 0
 }
 
 # Print the epoch time an environment's database was last replaced by a
@@ -143,47 +160,52 @@ except Exception:
   done
 }
 
-# Wait until Pantheon's site-level multidev workflows (create, delete, and the
-# "Clean up Advanced Edge configuration" that follows a delete) have finished,
-# and, if quiet_seconds is given, until the last delete finished at least that
-# long ago. These run without an environment, so wait_workflows doesn't see
-# them. A create that starts during a delete, or within about a minute after
-# one, fails. Content clones into dev also count, since creates copy dev.
-wait_multidev_ops() {
-  local timeout="${1:-600}"
-  local quiet="${2:-0}"
-  local start_time running
+# Wait until no multidev delete, the "Clean up Advanced Edge configuration"
+# that follows one, or content clone into dev is running, and the last delete
+# or cleanup on the site finished at least quiet_seconds ago. Creates that start
+# within about 10 minutes after any multidev delete fail far more often (70%,
+# against 34% otherwise), while deletes during a running create and other
+# running creates make no measurable difference, so creates are not waited for.
+# Creates copy dev, so content clones into dev also count. These workflows run
+# without an environment, so wait_workflows doesn't see them.
+wait_multidev_quiet() {
+  local timeout="${1:-1800}"
+  local quiet="${2:-600}"
+  local start_time busy
   start_time=$(date +%s)
-  echo "Waiting for Pantheon multidev operations on ${SITE} (timeout: ${timeout}s, quiet period: ${quiet}s)..."
+  echo "Waiting for ${quiet}s without Pantheon multidev deletes on ${SITE} (timeout: ${timeout}s)..."
   while true; do
-    running=$(terminus workflow:list "${SITE}" --format=json 2>/dev/null | python3 -c '
+    busy=$(terminus workflow:list "${SITE}" --format=json 2>/dev/null | python3 -c '
 import sys, json, re, time
 quiet = int(sys.argv[1])
+raw = sys.stdin.read()
+# Skip anything Terminus prints before the JSON (PHP deprecation notices).
+starts = [i for i in (raw.find("{"), raw.find("[")) if i >= 0]
 try:
-    data = json.load(sys.stdin)
+    data = json.loads(raw[min(starts):])
 except Exception:
     print(-1)
     sys.exit()
 items = list(data.values()) if isinstance(data, dict) else data
-ops = [w for w in items if not w.get("env")
-       and re.search(r"Multidev|Advanced Edge", w.get("workflow") or "")]
+deletes = [w for w in items if not w.get("env")
+           and re.search(r"^Delete a Multidev|Advanced Edge", w.get("workflow") or "")]
 dev_clones = [w for w in items if w.get("env") == "dev"
               and (w.get("workflow") or "").startswith("Clone ")]
-active = sum(1 for w in ops + dev_clones if w.get("status") in ("running", "queued"))
-deleted = [w.get("finished_at") or 0 for w in ops
-           if re.search(r"^Delete a Multidev|Advanced Edge", w.get("workflow") or "")]
-recent = 1 if deleted and time.time() - max(deleted) < quiet else 0
+active = sum(1 for w in deletes + dev_clones if w.get("status") in ("running", "queued"))
+finished = [w.get("finished_at") or 0 for w in deletes]
+recent = 1 if finished and time.time() - max(finished) < quiet else 0
 print(active + recent)
 ' "${quiet}")
-    if [[ "${running}" == "0" ]]; then
-      echo "No Pantheon multidev operations running on ${SITE}."
+    if [[ "${busy}" == "0" ]]; then
+      echo "No Pantheon multidev deletes in the last ${quiet}s on ${SITE}."
       return 0
     fi
+    [[ "${busy}" == "-1" ]] && echo "Could not read Pantheon's workflow list; retrying." >&2
     if (( $(date +%s) - start_time > timeout )); then
-      echo "Timed out waiting for Pantheon multidev operations on ${SITE} after ${timeout}s." >&2
+      echo "Timed out waiting for Pantheon multidev deletes on ${SITE} to settle after ${timeout}s." >&2
       return 1
     fi
-    sleep 10
+    sleep 15
   done
 }
 

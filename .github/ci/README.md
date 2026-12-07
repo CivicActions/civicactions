@@ -40,6 +40,9 @@ Bash helper library for interacting with Pantheon environments via Terminus.
 - `env_sha <env>`: retrieves deployed commit SHA from Pantheon code log.
 - `latest_deployment <env>`: prints the commit SHA and status (`in_progress`, `success`, `failure`, or `pending`) of the newest GitHub deployment the Pantheon GitHub app recorded for the environment.
 - `last_db_clone_at <env>`: prints the epoch time the environment's database was last replaced by a Pantheon "Clone database" workflow (0 if none in recent history).
+- `deployment_info <env>`: like `latest_deployment`, plus the time of the deployment's latest status (when a finished build finished).
+- `env_unknown_site <env>`: succeeds when Pantheon serves its own "404 - Unknown Site" page for the environment, which a failed create leaves behind.
+- `wait_multidev_quiet [timeout] [quiet]`: waits until no multidev delete, edge cleanup or content clone into dev is running and the last delete finished at least `quiet` seconds (default 600) ago. Running creates are not waited for.
 - `missing_files <env>`: prints how many managed files have no file on disk. Review-env compares this with dev, re-copies files from dev (files only) if the PR environment is missing more, and fails suggesting `/recreate-review-env` if that doesn't fix it.
 - `wait_workflows <env> [timeout]`: waits (default 30m) for active Pantheon platform workflows to complete; fails if the latest workflow for the env failed.
 - `drush <env> -- ...`: executes Drush with retries and quiet SSH output.
@@ -68,7 +71,12 @@ For each failed visual comparison in a review-environment run, composes a side-b
 Dependencies (`@actions/artifact`, `pngjs`) are in `.github/ci/package.json`; install them with `npm ci --prefix .github/ci`.
 
 ### 9. `recreate-review-env.sh`
-Backs the `/recreate-review-env` PR comment command and the automatic retry after Pantheon's "Failed to create multidev environment" comment (`review-env-commands.yml`, at most two automatic retries per PR). Usage: `recreate-review-env.sh <pr-number> <reason>`; the reason becomes the commit body. It deletes the PR's `pr-N` multidev, waiting for any in-progress build first, then waits until no Pantheon multidev operations are running and the last delete finished at least 3 minutes ago (`wait_multidev_ops 1200 180`). Creates that started during a delete, or up to a minute after one, failed, then pushes an empty commit to the PR branch through GitHub's GraphQL `createCommitOnBranch`, which GitHub signs, as the "Require Signed Commits" ruleset requires. The push uses the CI app's token so it triggers PR workflows. Pantheon then builds a fresh multidev and its "Successfully created" comment re-runs the review-env checks. Prints the new commit SHA.
+Backs the `/recreate-review-env` PR comment command and the automatic retry after Pantheon's "Failed to create multidev environment" comment (`review-env-commands.yml`). Usage: `recreate-review-env.sh <pr-number> <requested-at>`. It prepares the rebuild; `push-empty-commit.sh` (section 12) then triggers it. Requests are idempotent ("make `pr-N` healthy"):
+1. Waits for Pantheon to finish any build of the environment (up to 60 minutes; builds have taken over 40), or for up to 10 minutes for a build of a new head to start.
+2. Skips, printing `skip <sha> <state> <time>`, if a build succeeded after the request, unless the site serves Pantheon's "404 - Unknown Site" page (`env_unknown_site`): Pantheon reports code syncs onto a broken environment as successful.
+3. Otherwise deletes `pr-N` and waits until Pantheon has gone 10 minutes without a multidev delete (`wait_multidev_quiet`, capped at 30 minutes), then prints `push <head-sha> <branch>`.
+
+It never waits for other PRs' creates, so rebuilds of different PRs run in parallel; the workflow runs one rebuild per PR at a time. Why the delete and the wait: in the failure history (169 builds, Sep–Dec 2026), updates to healthy environments failed 2% of the time, but creates failed 34% of the time even with nothing else happening, and 70% of the time within 10 minutes after a multidev delete anywhere on the site. Recreates that pushed 3–4 minutes after their own delete failed 15 times out of 20. Pushing to a broken environment without deleting it doesn't repair it.
 
 ### 10. `visual-status.mjs`
 Decides the `ci/visual` status from the visual comparison results, and records and finds `/approve-visual` approvals.
@@ -87,7 +95,15 @@ Anyone with write access can comment these on an open PR from this repository. T
 | `/approve-visual [reason]` | Accepts the current head's visual differences: posts an approval comment with the marker, sets `ci/visual` to success and updates the gate. Refused unless `ci/visual` for the current head is `failure` or `error`. |
 | `/refresh-content` | Dispatches `pr-review-env.yml` with `refresh_content`, which copies dev's database and files to `pr-N` and then runs the checks. |
 | `/rerun-review-env` | Dispatches `pr-review-env.yml` to re-run the checks. |
-| `/recreate-review-env` | Runs `recreate-review-env.sh` (section 9). |
+| `/recreate-review-env` | Runs `recreate-review-env.sh` (section 9), then `push-empty-commit.sh` with a fresh app token. Replies with the result; the reply resets the automatic retry budget. |
 
 The dispatched runs share the per-PR review-env concurrency group, so a content copy never overlaps a running check.
 
+### 12. `push-empty-commit.sh`
+Usage: `push-empty-commit.sh <branch> <expected-head-sha> <reason>`. Pushes an empty commit to the PR branch through GitHub's GraphQL `createCommitOnBranch`, which GitHub signs, as the "Require Signed Commits" ruleset requires; the reason becomes the commit body. Use the CI app's token: pushes made with `GITHUB_TOKEN` don't trigger PR workflows. Prints `pushed <sha>`, or `moved <sha>` without pushing when the branch has moved on, since that push already triggers a build.
+
+### 13. `recreate-guard.mjs`
+Decisions for rebuilds, with unit tests:
+- `decide --requested-at <time> --state <state> [--finished-at <time>]`: `wait` while a build is running, `skip` when a build succeeded after the request, otherwise `rebuild`.
+- `retries-used --ci <login>`: reads PR comments on stdin and counts automatic retries (`<!-- ci:auto-recreate -->`) since the last successful build or manual `/recreate-review-env` (`<!-- ci:manual-recreate -->`). Only the CI app's markers count. `review-env-commands.yml` allows `MAX_AUTO_RETRIES` (3).
+- `ignore-failure`: exits 0 for Pantheon failures that need no rebuild ("already exists", from a duplicate create request while the environment is being built).

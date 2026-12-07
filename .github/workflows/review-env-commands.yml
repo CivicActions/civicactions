@@ -6,36 +6,29 @@ run-name: "review-env command PR #${{ github.event.issue.number }}"
 # - /approve-visual [reason]: accept the visual differences for the current code.
 # - /refresh-content: copy dev's database and files to pr-N, then re-run checks.
 # - /rerun-review-env: re-run the review-env checks.
-# - /recreate-review-env: delete pr-N and push an empty commit, so Pantheon
-#   builds a fresh environment (current dev content) and the checks re-run.
-# The recreate also runs automatically when Pantheon comments "Failed to create
-# multidev environment" (usually because a multidev delete ran at the same
-# time), up to MAX_AUTO_RETRIES times per PR.
+# - /recreate-review-env: rebuild pr-N from scratch (current dev content), then
+#   re-run the checks.
+# Rebuilds also run automatically when Pantheon comments "Failed to create
+# multidev environment", up to MAX_AUTO_RETRIES times since the last successful
+# build or manual /recreate-review-env. Rebuilds of different PRs run in
+# parallel; each PR's run one at a time (the recreate job's concurrency group).
 on:
   issue_comment:
     types: [created]
-
-# Recreates for a PR queue behind each other; other comments get a run-scoped
-# group, so they never wait for a recreate.
-concurrency:
-  group: >-
-    ${{ (startsWith(github.event.comment.body, '/recreate-review-env')
-    || (github.event.comment.user.login == 'pantheon-site-integration[bot]'
-    && startsWith(github.event.comment.body, 'Failed to create multidev environment')))
-    && format('recreate-review-env-{0}', github.event.issue.number)
-    || format('review-env-command-{0}', github.run_id) }}
-  cancel-in-progress: false
 
 permissions:
   contents: read
 
 env:
-  MAX_AUTO_RETRIES: 2
+  MAX_AUTO_RETRIES: 3
 
 jobs:
-  command:
-    name: "Run Review Environment Command"
+  # Acknowledges the request straight away; the recreate job may queue behind
+  # another rebuild of the same PR.
+  parse:
+    name: "Parse Command"
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: |
       github.event.issue.pull_request && (
         startsWith(github.event.comment.body, '/approve-visual') ||
@@ -46,10 +39,10 @@ jobs:
           startsWith(github.event.comment.body, 'Failed to create multidev environment')
         )
       )
-    permissions:
-      contents: read
-      # Dispatches pr-review-env.yml for /rerun-review-env and /refresh-content.
-      actions: write
+    outputs:
+      command: ${{ steps.parse.outputs.command }}
+      head_sha: ${{ steps.parse.outputs.head_sha }}
+      reason: ${{ steps.parse.outputs.reason }}
     steps:
       - name: Generate GitHub App token
         id: app-token
@@ -67,6 +60,7 @@ jobs:
         id: parse
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
           REPO: ${{ github.repository }}
           COMMENTER: ${{ github.event.comment.user.login }}
           COMMENT_ID: ${{ github.event.comment.id }}
@@ -74,22 +68,30 @@ jobs:
           PR_NUMBER: ${{ github.event.issue.number }}
         run: |
           if [[ "${COMMENTER}" == "pantheon-site-integration[bot]" ]]; then
-            ATTEMPTS=$(gh api --paginate "repos/${REPO}/issues/${PR_NUMBER}/comments" \
-              -q '.[] | select(.body | contains("<!-- ci:auto-recreate -->")) | .id' | wc -l)
+            if node .github/ci/recreate-guard.mjs ignore-failure <<< "${COMMENT_BODY}"; then
+              echo "Pantheon received a duplicate create request while building the environment; nothing to do."
+              exit 0
+            fi
+            HEAD_SHA=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" -q .head.sha)
+            ATTEMPTS=$(gh api --paginate --slurp "repos/${REPO}/issues/${PR_NUMBER}/comments" \
+              | node .github/ci/recreate-guard.mjs retries-used --ci "${APP_SLUG}[bot]")
             if (( ATTEMPTS >= MAX_AUTO_RETRIES )); then
-              HEAD_SHA=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" -q .head.sha)
               gh api "repos/${REPO}/statuses/${HEAD_SHA}" -f state=failure -f context=ci/review-env \
-                -f description="Pantheon failed to create the environment ${ATTEMPTS} times; comment /recreate-review-env to retry" >/dev/null
+                -f description="Pantheon failed to create the environment after ${ATTEMPTS} automatic retries; comment /recreate-review-env" >/dev/null
               gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" -f body="Pantheon failed to create the review environment again after ${ATTEMPTS} automatic retries. Comment \`/recreate-review-env\` to try again." >/dev/null
               echo "Retry limit reached (${ATTEMPTS}/${MAX_AUTO_RETRIES})."
               echo "head_sha=${HEAD_SHA}" >> "$GITHUB_OUTPUT"
               echo "command=give-up" >> "$GITHUB_OUTPUT"
               exit 0
             fi
+            # Posted now so the request is visible (and counted) while it waits.
+            ATTEMPT="$((ATTEMPTS + 1))/${MAX_AUTO_RETRIES}"
+            gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" -f body="<!-- ci:auto-recreate -->Pantheon failed to create the review environment, so it will be rebuilt automatically (retry ${ATTEMPT}). This waits for any build in progress, then for Pantheon to go about 10 minutes without deleting a multidev, which makes creates much more likely to succeed. It's skipped if the environment comes up in the meantime." >/dev/null
+            gh api "repos/${REPO}/statuses/${HEAD_SHA}" -f state=pending -f context=ci/review-env \
+              -f description="Automatic rebuild ${ATTEMPT} queued after Pantheon failed to create the environment" >/dev/null
             {
               echo "command=recreate"
-              echo "reason=Automatic retry $((ATTEMPTS + 1))/${MAX_AUTO_RETRIES} after Pantheon failed to create the environment."
-              echo "marker=<!-- ci:auto-recreate -->"
+              echo "reason=Automatic retry ${ATTEMPT} after Pantheon failed to create the environment."
             } >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -131,7 +133,6 @@ jobs:
               {
                 echo "command=recreate"
                 echo "reason=Requested by @${COMMENTER} via /recreate-review-env."
-                echo "marker="
               } >> "$GITHUB_OUTPUT"
               ;;
             /refresh-content) echo "command=refresh" >> "$GITHUB_OUTPUT" ;;
@@ -154,78 +155,166 @@ jobs:
           sha: ${{ steps.parse.outputs.head_sha }}
           github-token: ${{ steps.app-token.outputs.token }}
 
+  recreate:
+    name: "Rebuild Review Environment"
+    runs-on: ubuntu-latest
+    needs: parse
+    if: needs.parse.outputs.command == 'recreate'
+    # One rebuild per PR at a time. GitHub keeps only the newest waiting run, which
+    # is fine: requests are idempotent and were acknowledged by the parse job.
+    concurrency:
+      group: recreate-review-env-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    # Waits for a slow build (up to 60 minutes) and for Pantheon to settle (up to
+    # 30) before pushing.
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      deployments: read
+      pull-requests: read
+    steps:
+      - name: Checkout master tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - name: Setup Terminus
-        if: steps.parse.outputs.command == 'recreate'
         uses: ./.github/actions/terminus-setup
         with:
           pantheon-machine-token: ${{ secrets.TERMINUS_MACHINE_TOKEN }}
 
-      - name: Delete multidev and push empty commit
-        id: recreate
-        if: steps.parse.outputs.command == 'recreate'
+      - name: Wait for builds, then delete the multidev
+        id: prepare
+        env:
+          # Read-only; GITHUB_TOKEN outlives the app token on long waits.
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PANTHEON_SITE: ${{ vars.PANTHEON_SITE || 'civicactions' }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          REQUESTED_AT: ${{ github.event.comment.created_at }}
+        run: |
+          set -o pipefail
+          read -r ACTION SHA DETAIL <<< "$(.github/ci/recreate-review-env.sh "${PR_NUMBER}" "${REQUESTED_AT}" | tail -1)"
+          {
+            echo "action=${ACTION}"
+            echo "sha=${SHA}"
+            echo "detail=${DETAIL}"
+          } >> "$GITHUB_OUTPUT"
+
+      # Generated after the waits, which can outlast an app token (one hour).
+      - name: Generate GitHub App token
+        id: app-token
+        if: always()
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.CI_APP_ID }}
+          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
+
+      - name: Push empty commit
+        id: push
+        if: steps.prepare.outputs.action == 'push'
         env:
           # The app token makes the push trigger PR workflows; GITHUB_TOKEN pushes don't.
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           REPO: ${{ github.repository }}
-          PANTHEON_SITE: ${{ vars.PANTHEON_SITE || 'civicactions' }}
-          PR_NUMBER: ${{ github.event.issue.number }}
-          REASON: ${{ steps.parse.outputs.reason }}
+          BRANCH: ${{ steps.prepare.outputs.detail }}
+          EXPECTED_HEAD: ${{ steps.prepare.outputs.sha }}
+          REASON: ${{ needs.parse.outputs.reason }}
         run: |
-          NEW_SHA=$(.github/ci/recreate-review-env.sh "${PR_NUMBER}" "${REASON}" | tail -1)
-          echo "new_sha=${NEW_SHA}" >> "$GITHUB_OUTPUT"
+          set -o pipefail
+          read -r RESULT SHA <<< "$(.github/ci/push-empty-commit.sh "${BRANCH}" "${EXPECTED_HEAD}" "${REASON}" | tail -1)"
+          echo "result=${RESULT}" >> "$GITHUB_OUTPUT"
+          echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
 
-      - name: Report recreate result
-        if: always() && steps.parse.outputs.command == 'recreate'
+      - name: Report result
+        if: always() && steps.app-token.outputs.token != ''
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.issue.number }}
           COMMENT_ID: ${{ github.event.comment.id }}
           COMMENTER: ${{ github.event.comment.user.login }}
-          NEW_SHA: ${{ steps.recreate.outputs.new_sha }}
-          RECREATE_OUTCOME: ${{ steps.recreate.outcome }}
-          REASON: ${{ steps.parse.outputs.reason }}
-          MARKER: ${{ steps.parse.outputs.marker }}
+          ACTION: ${{ steps.prepare.outputs.action }}
+          SKIP_DETAIL: ${{ steps.prepare.outputs.detail }}
+          PUSH_RESULT: ${{ steps.push.outputs.result }}
+          PUSH_SHA: ${{ steps.push.outputs.sha }}
+          REASON: ${{ needs.parse.outputs.reason }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          # The marker counts toward the automatic retry limit even when the attempt fails.
-          if [[ "${RECREATE_OUTCOME}" == "success" && -n "${NEW_SHA}" ]]; then
-            BODY="${REASON} Deleted \`pr-${PR_NUMBER}\` and pushed empty commit ${NEW_SHA:0:7}; Pantheon will build a fresh environment with current dev content, and the review-env checks re-run once it posts \"Successfully created\". ([run](${RUN_URL}))"
+          AUTO=false
+          [[ "${COMMENTER}" == "pantheon-site-integration[bot]" ]] && AUTO=true
+          if [[ "${ACTION}" == "skip" ]]; then
+            # SKIP_DETAIL is "<state> <time>" of the build that came up after the request.
+            BUILT_AT="${SKIP_DETAIL#* }"
+            BODY="\`pr-${PR_NUMBER}\` was built successfully at ${BUILT_AT}, after this request, so it wasn't rebuilt. Comment \`/recreate-review-env\` again to rebuild it anyway. ([run](${RUN_URL}))"
+            REACTION=rocket
+          elif [[ "${PUSH_RESULT}" == "pushed" ]]; then
+            BODY="${REASON} Deleted \`pr-${PR_NUMBER}\` and pushed empty commit ${PUSH_SHA:0:7}; Pantheon will build a fresh environment with current dev content, and the review-env checks re-run once it posts \"Successfully created\". ([run](${RUN_URL}))"
+            REACTION=rocket
+          elif [[ "${PUSH_RESULT}" == "moved" ]]; then
+            BODY="${REASON} Deleted \`pr-${PR_NUMBER}\`; a new push (${PUSH_SHA:0:7}) arrived meanwhile and will build the environment. ([run](${RUN_URL}))"
             REACTION=rocket
           else
-            BODY="${REASON} Recreating the review environment failed; see the [run](${RUN_URL})."
+            BODY="${REASON} Rebuilding the review environment failed; see the [run](${RUN_URL})."
             REACTION=confused
           fi
-          if [[ "${COMMENTER}" != "pantheon-site-integration[bot]" ]]; then
-            gh api "repos/${REPO}/issues/comments/${COMMENT_ID}/reactions" -f content="${REACTION}" >/dev/null
+          if [[ "${AUTO}" == "true" ]]; then
+            # Automatic retries announce themselves when queued; report only problems.
+            [[ "${REACTION}" == "confused" ]] && gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" -f body="${BODY}" >/dev/null
+            exit 0
           fi
-          gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" -f body="${MARKER}${BODY}" >/dev/null
+          gh api "repos/${REPO}/issues/comments/${COMMENT_ID}/reactions" -f content="${REACTION}" >/dev/null
+          # The marker resets the automatic retry budget.
+          gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" -f body="<!-- ci:manual-recreate -->${BODY}" >/dev/null
+
+  command:
+    name: "Run Review Environment Command"
+    runs-on: ubuntu-latest
+    needs: parse
+    if: contains(fromJSON('["refresh", "rerun", "approve"]'), needs.parse.outputs.command)
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # Dispatches pr-review-env.yml for /rerun-review-env and /refresh-content.
+      actions: write
+    steps:
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.CI_APP_ID }}
+          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
+
+      - name: Checkout master tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # pr-review-env.yml runs in the per-PR review-env group, so it never
       # overlaps (or copies content during) another review-env run.
       - name: Dispatch review-env checks
-        if: steps.parse.outputs.command == 'refresh' || steps.parse.outputs.command == 'rerun'
+        if: needs.parse.outputs.command == 'refresh' || needs.parse.outputs.command == 'rerun'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           PR_NUMBER: ${{ github.event.issue.number }}
-          REFRESH: ${{ steps.parse.outputs.command == 'refresh' }}
+          REFRESH: ${{ needs.parse.outputs.command == 'refresh' }}
         run: |
           gh workflow run pr-review-env.yml -R "${REPO}" --ref "${DEFAULT_BRANCH}" \
             -f pr_number="${PR_NUMBER}" -f refresh_content="${REFRESH}"
           echo "Dispatched review-env for PR #${PR_NUMBER} (refresh_content=${REFRESH})."
 
       - name: Approve visual differences
-        if: steps.parse.outputs.command == 'approve'
+        if: needs.parse.outputs.command == 'approve'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.issue.number }}
           COMMENTER: ${{ github.event.comment.user.login }}
-          HEAD_SHA: ${{ steps.parse.outputs.head_sha }}
-          REASON: ${{ steps.parse.outputs.reason }}
+          HEAD_SHA: ${{ needs.parse.outputs.head_sha }}
+          REASON: ${{ needs.parse.outputs.reason }}
         run: |
           reply() {
             gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" -f body="@${COMMENTER} $1" >/dev/null
@@ -267,7 +356,7 @@ jobs:
           node .github/actions/update-gate/gate.mjs "${HEAD_SHA}"
 
       - name: React to result
-        if: always() && contains(fromJSON('["refresh", "rerun", "approve"]'), steps.parse.outputs.command)
+        if: always()
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           REPO: ${{ github.repository }}
