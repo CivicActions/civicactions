@@ -156,8 +156,9 @@ jobs:
         env:
           LINT_BASE: origin/${{ github.base_ref }}
         run: |
-          STYLELINT="$(pwd)/web/core/node_modules/.bin/stylelint"
-          ESLINT="$(pwd)/web/core/node_modules/.bin/eslint"
+          DRUPAL_CORE_PATH="$(pwd)/web/core"
+          STYLELINT="$DRUPAL_CORE_PATH/node_modules/.bin/stylelint"
+          ESLINT="$DRUPAL_CORE_PATH/node_modules/.bin/eslint"
           THEME_PATH="web/themes/omnichannel"
 
           css_files=()
@@ -179,14 +180,14 @@ jobs:
 
           if [[ ${#css_files[@]} -gt 0 ]]; then
             echo "Linting CSS files: ${css_files[*]}"
-            (cd "$THEME_PATH" && "$STYLELINT" --config .stylelint-local.json --config-basedir "$(pwd)/web/core" "${css_files[@]}")
+            (cd "$THEME_PATH" && "$STYLELINT" --config .stylelint-local.json --config-basedir "$DRUPAL_CORE_PATH" "${css_files[@]}")
           else
             echo "No changed theme CSS files."
           fi
 
           if [[ ${#js_files[@]} -gt 0 ]]; then
             echo "Linting JS files: ${js_files[*]}"
-            (cd "$THEME_PATH" && "$ESLINT" --config .eslintrc-local.json --resolve-plugins-relative-to "$(pwd)/web/core" "${js_files[@]}")
+            (cd "$THEME_PATH" && "$ESLINT" --config .eslintrc-local.json --resolve-plugins-relative-to "$DRUPAL_CORE_PATH" "${js_files[@]}")
           else
             echo "No changed theme JS files."
           fi
