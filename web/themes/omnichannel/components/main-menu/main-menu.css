@@ -28,14 +28,19 @@ body {
   }
 }
 
-/* Remove default button styling from all menu buttons. */
-.mobile-buttons,
-.primary-nav__menu {
-  button {
-    background-color: var(--white);
-    border: unset;
-    text-align: start;
-  }
+/* Remove default button styling from navigation controls. */
+.mobile-nav-button,
+.primary-nav__menu-link--button,
+.primary-nav__button-toggle {
+  text-align: start;
+  border: unset;
+  background-color: var(--white);
+}
+
+.header-nav.is-active .primary-nav__menu-link--button,
+.header-nav.is-active .primary-nav__button-toggle {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 /* Mobile menu open and close buttons */
@@ -115,6 +120,12 @@ ul.primary-nav__menu--level-1 {
   margin: var(--container-spacing-md) 0;
 }
 
+.primary-nav__menu-link,
+.primary-nav__button-toggle {
+  text-decoration: none;
+  color: var(--gray-90);
+}
+
 .primary-nav__menu-item {
   list-style-type: none;
   font-size: 1.5rem;
@@ -122,17 +133,11 @@ ul.primary-nav__menu--level-1 {
   line-height: 1.5em;
   padding-top: var(--size-8);
 
-  a,
-  button {
-    text-decoration: none;
-    color: var(--gray-90);
-
+  .primary-nav__menu-link,
+  .primary-nav__button-toggle {
     /* Set interactive styles. */
     &:hover {
       text-decoration: var(--primary-blue) underline 3px;
-    }
-    &:focus-visible {
-      outline: var(--focus-outline-width, 3px) solid var(--primary-red);
     }
     &:active {
       transform: translateY(1px);
@@ -147,7 +152,8 @@ ul.primary-nav__menu--level-1 {
 }
 
 .primary-nav__menu-item--has-children {
-  button {
+  .primary-nav__menu-link--button,
+  .primary-nav__button-toggle {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -215,8 +221,8 @@ ul.primary-nav__menu--level-1 {
     font-size: 1rem;
     font-weight: 700;
 
-    button,
-    a {
+    .primary-nav__button-toggle,
+    .primary-nav__menu-link {
       padding: var(--size-2);
       text-transform: uppercase;
       font-weight: 700;
@@ -241,7 +247,8 @@ ul.primary-nav__menu--level-1 {
   }
 
   .primary-nav__menu-item--has-children {
-    button {
+    .primary-nav__menu-link--button,
+    .primary-nav__button-toggle {
       justify-content: flex-start;
       align-items: center;
       width: auto;
@@ -283,8 +290,8 @@ ul.primary-nav__menu--level-1 {
       margin-bottom: 0;
     }
 
-    button,
-    a {
+    .primary-nav__button-toggle,
+    .primary-nav__menu-link {
       padding: var(--size-2);
     }
   }
