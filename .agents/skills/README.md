@@ -7,5 +7,6 @@ These skills are project-owned Copilot workflows for the CivicActions homesite r
 - `storybook-story`: create a theme-local Storybook story
 - `legacy-compare`: compare public legacy behavior with the rebuild
 - `theme-lint`: run focused frontend validation
+- `prioritize-work`: assess codebase state, PRs, Jira backlog, and context docs to rank next priorities with technical specs
 
 Personal plans and scratchpads remain outside version control through each developer's local Git exclude file.
