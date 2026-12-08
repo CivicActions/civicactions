@@ -20,7 +20,7 @@
 .ca-greenhouse-jobs__title {
   font-family: var(--font-heading, "Merriweather", serif);
   font-size: 2.25rem;
-  line-height: var(--line-height-base, 1.15);
+  line-height: var(--line-height-base, 1.2);
   color: var(--primary-blue, #162e51);
   margin-top: 0;
   margin-bottom: var(--size-4, 1rem);
@@ -57,7 +57,10 @@
   color: var(--primary-blue, #162e51);
   font-weight: 700;
   font-size: 1.125rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
 .ca-greenhouse-jobs__link:hover,

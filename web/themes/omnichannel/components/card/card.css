@@ -64,7 +64,7 @@ a.ca-card:focus-visible {
 }
 
 .ca-card__title {
-  font-size: var(--font-size-body-large);
+  font-size: var(--size-5);
   font-weight: 700;
 }
 
@@ -156,7 +156,7 @@ a.ca-card:focus-visible {
   }
 
   .ca-card__title {
-    font-size: var(--font-size-body-large);
+    font-size: var(--size-5);
     font-weight: 700;
   }
 

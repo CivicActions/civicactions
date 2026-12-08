@@ -68,9 +68,7 @@
   max-width: var(--container-narrow-width, 720px);
   margin: var(--size-6, 24px) 0 0;
   color: var(--gray-70, #454545);
-  font-family: var(--font-body, "Nunito", "Helvetica Neue", sans-serif);
   font-size: var(--font-size-body-large, 20px);
-  font-weight: 300;
   line-height: var(--line-height-body-large, 1.7);
 }
 
@@ -192,9 +190,7 @@
     max-width: var(--container-narrow-width, 720px);
     margin: var(--size-6, 24px) 0 0;
     color: var(--gray-70, #454545);
-    font-family: var(--font-body, "Nunito", "Helvetica Neue", sans-serif);
     font-size: var(--font-size-body-large, 20px);
-    font-weight: 300;
     line-height: var(--line-height-body-large, 1.7);
   }
 
