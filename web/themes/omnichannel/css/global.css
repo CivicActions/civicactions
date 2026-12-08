@@ -37,6 +37,7 @@
   --size-4: 1rem;
   --size-5: 1.25rem;
   --size-6: 1.5rem;
+  --size-7: 1.75rem;
   --size-8: 2rem;
   --size-9: 2.25rem;
   --size-10: 2.5rem;
@@ -51,6 +52,7 @@
   --button-background: var(--primary-red);
   --button-border: var(--button-background);
   --button-text-color: var(--white);
+  --button-font-size: 1.125rem;
 
   /* Sizing */
   --icon-size-md: var(--size-6);
@@ -85,7 +87,7 @@
   /* Typography */
   --font-heading: "Merriweather", georgia, serif;
   --font-body: "Nunito", "Helvetica Neue", sans-serif;
-  --line-height-base: 1.15;
+  --line-height-base: 1.2;
   --line-height-body: 1.375;
   --line-height-body-large: 1.7;
   --font-size-body-large: var(--size-5);
@@ -115,10 +117,12 @@
   :root {
     --font-size-body: var(--size-5);
     --line-height-body: 2.125rem;
+    --font-size-body-large: var(--size-6);
     --font-size-h1: var(--size-12, 3rem);
     --font-size-h2: var(--size-8, 2rem);
     --font-size-h3: 1.75rem;
     --font-size-h6: 0.875rem;
+    --button-font-size: var(--font-size-6);
   }
 }
 @media (min-width: 1201px) {
