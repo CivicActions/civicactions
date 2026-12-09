@@ -11,7 +11,7 @@ A project-tailored prioritization sweep for the CivicActions homesite rebuild (D
 This skill performs a 360-degree assessment across five pillars before ranking work:
 1. **Codebase & Git state** (branch, working tree diffs, sync with `origin/master`).
 2. **GitHub Pull Requests** (open PRs to avoid collisions; merged PRs to capture momentum).
-3. **Context docs & handoff intake** (both tracked repo documentation and **git-excluded/ignored** local context files like `/.handoff/latest.md`, `.agents/handoffs/`, `.agents/project-contract.md`, `.agents/plans/`, `.agents/reports/`, and `.context/`).
+3. **Context docs & handoff intake** (both tracked repo documentation and **git-excluded/ignored** local context files like `.handoff/latest.md`, `.agents/handoffs/`, `.agents/project-contract.md`, `.agents/plans/`, `.agents/reports/`, and `.context/`).
 4. **Jira issue tracker** (project `MAHOM`, label `OmnichannelBuild`, keys `MAHOM-NNNN`).
 5. **Architectural constraints** (Drupal SDC schema, `@scope` CSS, `css/global.css` design tokens, WCAG 2.1 AA a11y escalation, Canvas draft verification).
 
@@ -44,7 +44,6 @@ gh pr list --state open --json number,title,headRefName,author,updatedAt,labels
 ```
 
 Analyze open PRs:
-- What tickets or features are currently in flight? (e.g. `PR #148` for text scaling `MAHOM-1220`).
 - Are any candidates from Jira already being worked on in an open PR? If so, exclude them from new development (or flag them as "In Review / Awaiting QA").
 - What files/components do open PRs touch? Any candidate ticket touching the same SDC component or configuration file cannot run in parallel.
 
@@ -64,10 +63,10 @@ Analyze merged PRs:
 Institutional memory and current project direction live across both tracked files and git-excluded files. Inspect these specific locations:
 
 ### A. Active Session Continuity
-1. **`/.handoff/latest.md`** (git-excluded):
+1. **`.handoff/latest.md`** (git-excluded):
    - Read the immediate post-merge or end-of-session handoff.
    - Note PR context, work completed, CI status, and specifically **Next Steps** (e.g. explicit Jira follow-ons listed by previous developers).
-2. **`/.handoff/known-issues.md`** (git-excluded):
+2. **`.handoff/known-issues.md`** (git-excluded):
    - Check the active Known Issues Log for ongoing CI workflow bugs, path resolution quirks, or multidev anomalies. Do not pick a task that relies on broken infrastructure unless fixing that infrastructure is the priority.
 
 ### B. Local Engineering Knowledge Base (`.agents/`, git-excluded)
@@ -126,7 +125,7 @@ If the user provided a focus argument (e.g. `a11y`, `editorial`, `media`, `forms
 ## 5. Pre-Filter & Cross-Reference
 
 Before scoring, filter candidate issues:
-1. **Exclude already addressed issues**: Cross-reference against merged PRs and `/.handoff/latest.md`. If already resolved, note it and discard.
+1. **Exclude already addressed issues**: Cross-reference against merged PRs and `.handoff/latest.md`. If already resolved, note it and discard.
 2. **Exclude in-flight issues**: Cross-reference against open PRs (`gh pr list --state open`). If a PR is actively open, mark it as "In Review" or "QA in Progress" — do not select it for fresh development.
 3. **Exclude blocked/pending issues**: If a ticket description or recent comment says "waiting on client copy", "blocked by PR #X", or "needs spending approval", discard it from the active candidate pool and flag what it is waiting on.
 4. **Read ticket bodies**: Never score off title and labels alone. Read the Problem, Proposed Technical Approach, and Acceptance Criteria.
@@ -143,7 +142,7 @@ Score each surviving candidate across Value vs Effort, applying homesite-specifi
 |---|---|---|
 | Live / production defect affecting visitors or editors | +3 | Breaks live experience (e.g. mobile drawer styling, broken media derivatives). |
 | Accessibility defect (WCAG 2.1 AA) | +3 | **Mandatory contract rule**: any a11y defect escalates priority to at least Major. |
-| Immediate follow-on listed in `/.handoff/latest.md` | +3 | Preserves momentum from the immediately preceding session. |
+| Immediate follow-on listed in `.handoff/latest.md` | +3 | Preserves momentum from the immediately preceding session. |
 | Active Phase 2 Milestone alignment | +2 | Aligns with upcoming targets (e.g. Late Dec 2026 Impact Report, Pillar pages, Content Backlog). |
 | Unblocks multiple other tickets or editorial entry | +2 | Foundational layout, component schema, or media library unblocker. |
 | Unblocks one other ticket | +1 | Single-dependency unblocker. |
@@ -178,7 +177,7 @@ score = (value * 2) / (effort + 1) + age_bonus
 
 Rank all scored candidates. In case of ties:
 1. Prefer issues unblocking active milestones or editorial content entry.
-2. Prefer issues explicitly named as "Next Steps" in `/.handoff/latest.md`.
+2. Prefer issues explicitly named as "Next Steps" in `.handoff/latest.md`.
 3. Prefer issues with existing vetted plans in `.agents/plans/MAHOM-NNNN-plan.md`.
 
 ---
@@ -234,7 +233,7 @@ Determine which of the Top 3 candidates can run **in parallel** without collisio
 
 Total active backlog candidates analyzed: [N]
 In-flight PRs inspected: [N]
-Recent context sources scanned: [/.handoff/latest.md, .agents/handoffs/, .agents/project-contract.md, .agents/plans/, .agents/reports/, docs/specs/canon.md, Jira MAHOM]
+Recent context sources scanned: [.handoff/latest.md, .agents/handoffs/, .agents/project-contract.md, .agents/plans/, .agents/reports/, docs/specs/canon.md, Jira MAHOM]
 
 ---
 
@@ -243,7 +242,7 @@ Recent context sources scanned: [/.handoff/latest.md, .agents/handoffs/, .agents
 - **Git & Branch**: `[current branch]`, [clean / dirty], [synced with master / behind by N commits]
 - **In-Flight Work**: PR #[N] ([title]) — [status / notes]
 - **Recently Merged**: PR #[N] ([title]) — [unlocked follow-ons]
-- **Active Handoff Context**: [Summary of next steps from /.handoff/latest.md and latest .agents/handoffs/]
+- **Active Handoff Context**: [Summary of next steps from .handoff/latest.md and latest .agents/handoffs/]
 - **Active Milestone**: [Phase 2 target from project contract]
 
 ---
