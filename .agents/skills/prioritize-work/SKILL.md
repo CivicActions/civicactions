@@ -105,7 +105,7 @@ Query Jira using the Atlassian MCP tool `atlassian-jira_search` with JQL:
 
 ```json
 {
-  "jql": "project = MAHOM AND resolution = Unresolved ORDER BY priority DESC, updated DESC",
+  "jql": "project = MAHOM AND labels = OmnichannelBuild AND resolution = Unresolved ORDER BY priority DESC, updated DESC",
   "limit": 30
 }
 ```
@@ -113,7 +113,7 @@ Query Jira using the Atlassian MCP tool `atlassian-jira_search` with JQL:
 If the user provided a focus argument (e.g. `a11y`, `editorial`, `media`, `forms`), narrow the JQL:
 ```json
 {
-  "jql": "project = MAHOM AND resolution = Unresolved AND (summary ~ \"a11y\" OR description ~ \"a11y\" OR labels = \"a11y\") ORDER BY priority DESC, updated DESC",
+  "jql": "project = MAHOM AND labels = OmnichannelBuild AND resolution = Unresolved AND (summary ~ \"a11y\" OR description ~ \"a11y\" OR labels = \"a11y\") ORDER BY priority DESC, updated DESC",
   "limit": 20
 }
 ```
@@ -167,8 +167,10 @@ Score each surviving candidate across Value vs Effort, applying homesite-specifi
 - Open 6+ months: +0.5
 
 ### Priority Score Formula
+Clamp modified effort to a minimum of 0 so that `-1` label modifiers on zero-point tasks do not cause division by zero:
 ```text
-score = (value * 2) / (effort + 1) + age_bonus
+effective_effort = max(0, effort)
+score = (value * 2) / (effective_effort + 1) + age_bonus
 ```
 
 ---
