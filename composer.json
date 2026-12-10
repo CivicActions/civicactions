@@ -49,7 +49,7 @@
         "drupal/dashboard": "^2.2",
         "drupal/drupal_cms_helper": "^2",
         "drupal/easy_breadcrumb": "^2.0.9",
-        "drupal/easy_email": "^3.0.7",
+        "drupal/easy_email": "^4.0.0",
         "drupal/easy_email_theme": "^1.1.0",
         "drupal/easy_encryption": "^1",
         "drupal/eca": "^3.1.2",
