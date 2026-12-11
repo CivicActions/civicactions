@@ -61,6 +61,7 @@ Project skills are available under `.agents/skills/`:
 - `storybook-story`: create a theme-local Storybook story
 - `legacy-compare`: compare public legacy behavior with the rebuild
 - `theme-lint`: run focused frontend validation
+- `prioritize-work`: assess codebase, PRs, Jira, and context to determine next priorities
 
 Personal plans, handoffs, lessons, reports, and raw context stay outside version control through each developer's local `.git/info/exclude`.
 
