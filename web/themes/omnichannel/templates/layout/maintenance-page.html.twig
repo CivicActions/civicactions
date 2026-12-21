@@ -56,10 +56,8 @@
     </aside>{# /.layout-sidebar-second #}
   {% endif %}
 
-  {% if page.footer_bottom %}
-    <footer>
-      {{ page.footer_bottom }}
-    </footer>
+  {% if page.footer_branding or page.footer_about or page.footer_contact or page.footer_menu or page.footer_social or page.footer_bottom %}
+    {% include 'omnichannel:site-footer' %}
   {% endif %}
 
 </div>{# /.layout-container #}
