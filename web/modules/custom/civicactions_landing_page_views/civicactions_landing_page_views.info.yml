@@ -4,6 +4,8 @@ description: 'Provides landing page listing views for articles, team, publicatio
 core_version_requirement: ^10 || ^11
 package: CivicActions
 dependencies:
+  - drupal:block_content
+  - drupal:menu_link_content
   - drupal:node
   - drupal:taxonomy
   - drupal:user

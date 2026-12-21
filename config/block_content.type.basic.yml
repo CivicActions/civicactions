@@ -1,0 +1,8 @@
+uuid: 165bc8d6-04e9-4f3f-b01c-3e57776923cb
+langcode: en
+status: true
+dependencies: {  }
+id: basic
+label: 'Basic block'
+revision: true
+description: 'A basic content block with a rich-text body.'

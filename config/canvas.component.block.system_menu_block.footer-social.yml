@@ -1,0 +1,27 @@
+uuid: 5aa08bc4-33ea-4afe-937b-d9b314ec40ed
+langcode: en
+status: false
+dependencies:
+  config:
+    - system.menu.footer-social
+  module:
+    - system
+active_version: b48f6bd6f3e9546d
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'system_menu_block:footer-social'
+        label: 'Footer social'
+        label_display: '0'
+        provider: system
+        level: 1
+        depth: null
+        expand_all_items: false
+    fallback_metadata:
+      slot_definitions: null
+label: 'Footer social'
+id: block.system_menu_block.footer-social
+provider: system
+source: block
+source_local_id: 'system_menu_block:footer-social'

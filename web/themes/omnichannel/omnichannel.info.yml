@@ -11,7 +11,11 @@ regions:
   sidebar_second: 'Right sidebar'
   highlighted: 'Highlighted'
   content: 'Content'
-  footer: 'Footer'
+  footer_branding: 'Footer branding'
+  footer_about: 'Footer about'
+  footer_contact: 'Footer contact'
+  footer_menu: 'Footer menu'
+  footer_social: 'Footer social'
   footer_bottom: 'Footer bottom'
   help: 'Help'
 libraries:

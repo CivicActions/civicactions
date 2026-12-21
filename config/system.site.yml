@@ -7,7 +7,7 @@ mail: homesite@mg.civicactions.net
 slogan: 'CivicActions transforms government digital services through modern open technology, human-centered design, and high-impact agile delivery.'
 page:
   403: /user/login
-  404: ''
+  404: /not-found
   front: /page/1
 admin_compact_mode: false
 weight_select_max: 100

@@ -4,6 +4,7 @@ namespace Drupal\omnichannel\Hook;
 
 use Drupal\Component\Utility\Html;
 use Drupal\Component\Utility\UrlHelper;
+use Drupal\Core\Cache\Cache;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\Entity\EntityViewDisplay;
 use Drupal\Core\Entity\EntityInterface;
@@ -85,7 +86,12 @@ class OmnichannelHooks {
   public function themeSuggestionsPageAlter(array &$suggestions, array $variables): void {
     if ($this->routeMatch->getRouteName() === 'system.404') {
       $suggestions[] = 'page__404';
+      return;
     }
+
+    // Keep page--404.html.twig as a fallback for system.404 only so custom
+    // editable 404 pages (such as the /not-found Canvas page) render normally.
+    $suggestions = array_values(array_diff($suggestions, ['page__404']));
   }
 
   /**
@@ -540,11 +546,21 @@ class OmnichannelHooks {
   }
 
   /**
-   * Adds URL protocol filtering to SDC component props.
+   * Adds URL protocol filtering to SDC props and varies top_bar on exceptions.
    */
   #[Hook('element_info_alter')]
   public function elementInfoAlter(array &$info): void {
     $info['component']['#propsAlter'][] = [self::class, 'sanitizeComponentUrls'];
+
+    // LocalTaskManager omits tabs on exception subrequests (such as a 404
+    // subrequest to /not-found) without adding exception_status_code, which
+    // otherwise hides top_bar page actions when visiting /not-found directly.
+    if (isset($info['top_bar'])) {
+      $info['top_bar']['#cache']['contexts'] = Cache::mergeContexts(
+        $info['top_bar']['#cache']['contexts'] ?? [],
+        ['exception_status_code'],
+      );
+    }
   }
 
   /**
@@ -571,6 +587,34 @@ class OmnichannelHooks {
     foreach ($url_properties as $property) {
       if (isset($props[$property]) && is_string($props[$property])) {
         $props[$property] = UrlHelper::stripDangerousProtocols($props[$property]);
+      }
+    }
+
+    foreach (['vimeo_url', 'bluesky_url', 'x_url', 'linkedin_url'] as $social_property) {
+      if (isset($props[$social_property]) && is_string($props[$social_property])) {
+        $original = $props[$social_property];
+        $sanitized = UrlHelper::stripDangerousProtocols($original);
+        if ($sanitized !== $original) {
+          unset($props[$social_property]);
+        }
+        else {
+          $props[$social_property] = $sanitized;
+        }
+      }
+    }
+
+    if (isset($props['items']) && is_array($props['items'])) {
+      foreach ($props['items'] as $index => $item) {
+        if (is_array($item) && isset($item['url']) && is_string($item['url'])) {
+          $original = $item['url'];
+          $sanitized = UrlHelper::stripDangerousProtocols($original);
+          if ($sanitized !== $original) {
+            unset($props['items'][$index]['url']);
+          }
+          else {
+            $props['items'][$index]['url'] = $sanitized;
+          }
+        }
       }
     }
 

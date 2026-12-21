@@ -1,0 +1,24 @@
+uuid: 954fde44-d2fc-4a90-9b18-76750687a87f
+langcode: en
+status: true
+dependencies:
+  config:
+    - block_content.type.basic
+    - field.storage.block_content.field_body
+    - filter.format.content_format
+  module:
+    - text
+id: block_content.basic.field_body
+field_name: field_body
+entity_type: block_content
+bundle: basic
+label: Body
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_formats:
+    - content_format
+field_type: text_long

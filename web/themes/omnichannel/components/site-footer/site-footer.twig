@@ -22,8 +22,9 @@
   <div class="footer__inner">
     <div class="footer__area footer__branding">
       {% block branding %}
-        {% if page.footer.omnichannel_sitebranding_2 is not empty %}
-          {{ page.footer.omnichannel_sitebranding_2 }}
+        {% set rendered_branding = page.footer_branding|render %}
+        {% if rendered_branding|striptags('<img><svg>')|trim is not empty %}
+          {{ rendered_branding }}
         {% else %}
           <a class="site-logo" href="{{ path('<front>') }}" aria-label="{{ 'CivicActions home page'|t }}">
             {{ source(componentMetadata.path ~ '/ca-extended-logo.svg') }}
@@ -34,38 +35,32 @@
 
     <div class="footer__area footer__about">
       {% block about %}
-        {% include '@omnichannel/templates/partials/footer/about.html.twig' only %}
+        {{ page.footer_about }}
       {% endblock %}
     </div>
 
     <div class="footer__area footer__contact">
       {% block contact %}
-        {% include '@omnichannel/templates/partials/footer/contact.html.twig' only %}
+        {{ page.footer_contact }}
       {% endblock %}
     </div>
 
     <div class="footer__area footer__menu--wrapper">
       {% block menu %}
-        {% if page.footer.omnichannel_footer is not empty %}
-          {{ page.footer.omnichannel_footer }}
-        {% endif %}      
+        {{ page.footer_menu }}
       {% endblock %}
-      </nav>
     </div>
 
     <div class="footer__area footer__social">
       {% block social %}
-        {% include 'omnichannel:social-links' with {
-        vimeo_url: 'https://vimeo.com/civicactions',
-        bluesky_url: 'https://bsky.app/profile/civicactions.com',
-        x_url: 'https://twitter.com/civicactions?lang=en',
-        linkedin_url: 'https://www.linkedin.com/company/civicactions/mycompany/',
-        } only %}
+        {{ page.footer_social }}
       {% endblock %}
     </div>
 
     <div class="footer__area footer__bottom--links">
-      {{ page.footer_bottom }}
+      {% block bottom_links %}
+        {{ page.footer_bottom }}
+      {% endblock %}
     </div>
   </div>
 </footer>
