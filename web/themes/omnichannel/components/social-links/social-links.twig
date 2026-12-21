@@ -1,39 +1,70 @@
-{%
-  set links = [
-    {
-      url: vimeo_url|default('https://vimeo.com/civicactions'),
+{#
+/**
+ * @file
+ * Template for the CivicActions Social Links component.
+ *
+ * Available props:
+ * - vimeo_url: Optional Vimeo profile URL.
+ * - bluesky_url: Optional Bluesky profile URL.
+ * - x_url: Optional X profile URL.
+ * - linkedin_url: Optional LinkedIn profile URL.
+ * - items: Programmatic-only array of link items
+ *   [{url: string, label: string, icon: string|null}].
+ */
+#}
+{% set social_attributes = attributes|default(create_attribute()) %}
+{% set links = items|default([]) %}
+
+{% if links is empty %}
+  {% if vimeo_url %}
+    {% set links = links|merge([{
+      url: vimeo_url,
       label: 'Watch our videos on Vimeo'|t,
       icon: 'vimeo',
-    },
-    {
-      url: bluesky_url|default('https://bsky.app/profile/civicactions.com'),
+    }]) %}
+  {% endif %}
+  {% if bluesky_url %}
+    {% set links = links|merge([{
+      url: bluesky_url,
       label: 'Follow us on Bluesky'|t,
       icon: 'bluesky',
-    },
-    {
-      url: x_url|default('https://twitter.com/civicactions?lang=en'),
+    }]) %}
+  {% endif %}
+  {% if x_url %}
+    {% set links = links|merge([{
+      url: x_url,
       label: 'Follow us on X'|t,
       icon: 'twitter',
-    },
-    {
-      url: linkedin_url|default('https://www.linkedin.com/company/civicactions/mycompany/'),
+    }]) %}
+  {% endif %}
+  {% if linkedin_url %}
+    {% set links = links|merge([{
+      url: linkedin_url,
       label: 'Follow us on LinkedIn'|t,
       icon: 'linkedin',
-    },
-  ]
-%}
+    }]) %}
+  {% endif %}
+{% endif %}
 
-<ul{{ attributes.addClass('ca-social-links') }}>
-  {% for link in links %}
-    <li class="ca-social-links__item">
-      <a class="ca-social-links__link" href="{{ link.url }}" rel="nofollow" aria-label="{{ link.label }}">
-        <span class="ca-social-links__icon ca-social-links__icon--default" aria-hidden="true">
-          {{ source(componentMetadata.path ~ '/icons/' ~ link.icon ~ '.svg') }}
-        </span>
-        <span class="ca-social-links__icon ca-social-links__icon--hover" aria-hidden="true">
-          {{ source(componentMetadata.path ~ '/icons/' ~ link.icon ~ '-hover.svg') }}
-        </span>
-      </a>
-    </li>
-  {% endfor %}
-</ul>
+{% if links is not empty %}
+  <ul{{ social_attributes.addClass('ca-social-links') }}>
+    {% for link in links %}
+      {% if link.url %}
+        <li class="ca-social-links__item">
+          {% if link.icon in ['vimeo', 'bluesky', 'twitter', 'linkedin'] %}
+            <a class="ca-social-links__link" href="{{ link.url|e('html_attr') }}" rel="nofollow" aria-label="{{ link.label|e('html_attr') }}">
+              <span class="ca-social-links__icon ca-social-links__icon--default" aria-hidden="true">
+                {{ source(componentMetadata.path ~ '/icons/' ~ link.icon ~ '.svg') }}
+              </span>
+              <span class="ca-social-links__icon ca-social-links__icon--hover" aria-hidden="true">
+                {{ source(componentMetadata.path ~ '/icons/' ~ link.icon ~ '-hover.svg') }}
+              </span>
+            </a>
+          {% else %}
+            <a class="ca-social-links__link" href="{{ link.url|e('html_attr') }}" rel="nofollow">{{ link.label }}</a>
+          {% endif %}
+        </li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+{% endif %}

@@ -574,6 +574,34 @@ class OmnichannelHooks {
       }
     }
 
+    foreach (['vimeo_url', 'bluesky_url', 'x_url', 'linkedin_url'] as $social_property) {
+      if (isset($props[$social_property]) && is_string($props[$social_property])) {
+        $original = $props[$social_property];
+        $sanitized = UrlHelper::stripDangerousProtocols($original);
+        if ($sanitized !== $original) {
+          unset($props[$social_property]);
+        }
+        else {
+          $props[$social_property] = $sanitized;
+        }
+      }
+    }
+
+    if (isset($props['items']) && is_array($props['items'])) {
+      foreach ($props['items'] as $index => $item) {
+        if (is_array($item) && isset($item['url']) && is_string($item['url'])) {
+          $original = $item['url'];
+          $sanitized = UrlHelper::stripDangerousProtocols($original);
+          if ($sanitized !== $original) {
+            unset($props['items'][$index]['url']);
+          }
+          else {
+            $props['items'][$index]['url'] = $sanitized;
+          }
+        }
+      }
+    }
+
     if (isset($props['video_url']) && is_string($props['video_url'])) {
       $props['video_url'] = UrlHelper::stripDangerousProtocols($props['video_url']);
       $video_scheme = strtolower((string) parse_url($props['video_url'], PHP_URL_SCHEME));
