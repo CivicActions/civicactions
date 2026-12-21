@@ -8,8 +8,8 @@ dependencies:
     - omnichannel
 id: omnichannel_sitebranding_2
 theme: omnichannel
-region: footer
-weight: -2
+region: footer_branding
+weight: 0
 provider: null
 plugin: system_branding_block
 settings:

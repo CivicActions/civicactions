@@ -3,6 +3,7 @@ langcode: en
 status: true
 dependencies:
   config:
+    - block_content.type.basic
     - dashboard.dashboard.welcome
     - filter.format.content_format
     - filter.format.inline_content
@@ -16,8 +17,10 @@ dependencies:
     - workflows.workflow.basic_editorial
   module:
     - ai_image_alt_text
+    - block_content
     - canvas
     - content_moderation
+    - contextual
     - dashboard
     - editoria11y
     - environment_indicator
@@ -39,7 +42,9 @@ weight: 2
 is_admin: false
 permissions:
   - 'access administration pages'
+  - 'access block library'
   - 'access content overview'
+  - 'access contextual links'
   - 'access environment indicator'
   - 'access media overview'
   - 'access trash'
@@ -61,6 +66,7 @@ permissions:
   - 'delete any svg_image media'
   - 'delete canvas_page'
   - 'delete page revisions'
+  - 'edit any basic block content'
   - 'edit any image media'
   - 'edit any page content'
   - 'edit any remote_video media'
@@ -69,6 +75,7 @@ permissions:
   - 'generate ai alt tags'
   - 'mark as hidden in editoria11y'
   - 'revert all revisions'
+  - 'revert any basic block content revisions'
   - 'schedule publishing of nodes'
   - 'use basic_editorial transition create_new_draft'
   - 'use basic_editorial transition publish'
@@ -77,6 +84,7 @@ permissions:
   - 'use text format inline_content'
   - 'use text format llms_txt_content'
   - 'view all revisions'
+  - 'view any basic block content history'
   - 'view any unpublished content'
   - 'view editoria11y checker'
   - 'view own unpublished content'

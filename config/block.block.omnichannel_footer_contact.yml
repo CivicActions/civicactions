@@ -1,0 +1,23 @@
+uuid: 57ce272e-80f3-463e-bc40-cf08861d9fc9
+langcode: en
+status: true
+dependencies:
+  content:
+    - 'block_content:basic:c1a00002-f007-4b0a-9a02-000000000002'
+  module:
+    - block_content
+  theme:
+    - omnichannel
+id: omnichannel_footer_contact
+theme: omnichannel
+region: footer_contact
+weight: 0
+provider: null
+plugin: 'block_content:c1a00002-f007-4b0a-9a02-000000000002'
+settings:
+  id: 'block_content:c1a00002-f007-4b0a-9a02-000000000002'
+  label: 'Footer: Contact'
+  label_display: '0'
+  provider: block_content
+  view_mode: full
+visibility: {  }

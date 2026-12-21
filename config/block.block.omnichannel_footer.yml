@@ -10,8 +10,8 @@ dependencies:
     - omnichannel
 id: omnichannel_footer
 theme: omnichannel
-region: footer
-weight: -1
+region: footer_menu
+weight: 0
 provider: null
 plugin: 'system_menu_block:footer'
 settings:

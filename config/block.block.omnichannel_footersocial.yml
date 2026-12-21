@@ -1,0 +1,25 @@
+uuid: e04ff7dc-7271-407c-b7aa-94d3ed6c816e
+langcode: en
+status: true
+dependencies:
+  config:
+    - system.menu.footer-social
+  module:
+    - system
+  theme:
+    - omnichannel
+id: omnichannel_footersocial
+theme: omnichannel
+region: footer_social
+weight: 0
+provider: null
+plugin: 'system_menu_block:footer-social'
+settings:
+  id: 'system_menu_block:footer-social'
+  label: 'Footer social'
+  label_display: '0'
+  provider: system
+  level: 1
+  depth: 1
+  expand_all_items: false
+visibility: {  }

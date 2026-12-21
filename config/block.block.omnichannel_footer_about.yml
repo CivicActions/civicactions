@@ -1,0 +1,23 @@
+uuid: cd8ef1a0-927a-49a5-ab73-83386a6c2b9a
+langcode: en
+status: true
+dependencies:
+  content:
+    - 'block_content:basic:c1a00001-f007-4b0a-9a01-000000000001'
+  module:
+    - block_content
+  theme:
+    - omnichannel
+id: omnichannel_footer_about
+theme: omnichannel
+region: footer_about
+weight: 0
+provider: null
+plugin: 'block_content:c1a00001-f007-4b0a-9a01-000000000001'
+settings:
+  id: 'block_content:c1a00001-f007-4b0a-9a01-000000000001'
+  label: 'Footer: About'
+  label_display: '0'
+  provider: block_content
+  view_mode: full
+visibility: {  }

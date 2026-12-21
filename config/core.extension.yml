@@ -12,6 +12,7 @@ module:
   ai_provider_openai: 0
   autosave_form: 0
   block: 0
+  block_content: 0
   bpmn_io: 0
   breakpoint: 0
   canvas: 0

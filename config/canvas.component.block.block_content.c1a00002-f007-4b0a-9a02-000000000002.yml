@@ -1,0 +1,25 @@
+uuid: 173c8a21-226d-4069-b7c2-c17a7aa70b95
+langcode: en
+status: false
+dependencies:
+  content:
+    - 'block_content:basic:c1a00002-f007-4b0a-9a02-000000000002'
+  module:
+    - block_content
+active_version: 98ae36133021e986
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'block_content:c1a00002-f007-4b0a-9a02-000000000002'
+        label: 'Footer: Contact'
+        label_display: '0'
+        provider: block_content
+        view_mode: full
+    fallback_metadata:
+      slot_definitions: null
+label: 'Footer: Contact'
+id: block.block_content.c1a00002-f007-4b0a-9a02-000000000002
+provider: block_content
+source: block
+source_local_id: 'block_content:c1a00002-f007-4b0a-9a02-000000000002'

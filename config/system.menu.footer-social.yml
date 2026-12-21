@@ -1,0 +1,8 @@
+uuid: c6f93180-8570-449c-bf82-5efbbaa6291d
+langcode: en
+status: true
+dependencies: {  }
+id: footer-social
+label: 'Footer social'
+description: 'Social media links displayed in the site footer.'
+locked: false
