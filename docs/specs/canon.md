@@ -79,7 +79,15 @@ The `civicactions_landing_page_views` module owns the Team, Editorial, News, Pub
 - Case Study, Person, and Editorial teaser SDCs default their title to an `h2` and expose a configurable `heading_level` prop (`2`–`6`) for layouts that need a different semantic level. Teaser title styling stays on component classes, so changing the heading tag preserves its visual typography. On listings such as `/case-studies`, teaser titles follow the page `h1` without skipping a heading level.
 - Case Study Teaser link text is limited to the title for a concise accessible name. A pseudo-element on the link covers the card, while image alt text, client, and summary remain outside the link.
 
-The current local listing routes are `/team`, `/news`, `/publications`, `/case-studies`, and `/insights/articles`; `/blog` is not the configured local Articles route. On Live, these routes resolve to Canvas Page entities created by editorial authors, which override naked Views page routes. Placing the matching Views blocks (`ca_*_block_1`) and an authored H1 `page-title` component within these Canvas pages is the active architecture (demonstrated on `/team` with `ca_team-block-1`). Separate landing pages for Articles, Insights, Highlights, and News were delivered via Canvas page composition under MAHOM-1201 (`Launch` in Jira). Sitewide footer navigation is wired to Drupal's menu system (`system.menu.footer` and `system.menu.footer-utility`, rendered through `omnichannel:site-footer` and `templates/navigation/menu--footer-utility.html.twig`, merged in `MAHOM-1208` / PR #110).
+The current local listing routes are `/team`, `/news`, `/publications`, `/case-studies`, and `/insights/articles`; `/blog` is not the configured local Articles route. On Live, these routes resolve to Canvas Page entities created by editorial authors, which override naked Views page routes. Placing the matching Views blocks (`ca_*_block_1`) and an authored H1 `page-title` component within these Canvas pages is the active architecture (demonstrated on `/team` with `ca_team-block-1`). Separate landing pages for Articles, Insights, Highlights, and News were delivered via Canvas page composition under MAHOM-1201 (`Launch` in Jira).
+
+### Sitewide footer architecture
+
+The site footer (`omnichannel:site-footer`) maps six dedicated regions in `omnichannel.info.yml` (`footer_branding`, `footer_about`, `footer_contact`, `footer_menu`, `footer_social`, and `footer_bottom`) directly to its grid areas so all public footer copy and links are editable on Live without code changes or configuration drift (`MAOMD-1237`):
+
+- **About and Contact:** Editable `basic` content blocks (`block_content`, `field_body` using `content_format`) seeded idempotently with deterministic UUIDs in `civicactions_landing_page_views.deploy.php` (`Footer: About` and `Footer: Contact`). `content_editor` users hold edit-only permissions (`edit any basic block content`, `access block library`, `access contextual links`, and block revision history/revert) without create/delete access. Administrators should avoid renaming a reusable content block's admin description (`info`) or adding new reusable blocks directly on Live, because Drupal Canvas auto-generates `canvas.component.block.block_content.<uuid>` config entities tied to the block UUID and admin label.
+- **Navigation and utility links:** Managed through Drupal menus (`system.menu.footer` in `footer_menu` and `system.menu.footer-utility` rendered via `templates/navigation/menu--footer-utility.html.twig` in `footer_bottom`, merged in `MAHOM-1208` / PR #110).
+- **Social links:** Managed through the `footer-social` Drupal menu (`system.menu.footer-social` in `footer_social`), rendered via `templates/navigation/menu--footer-social.html.twig` into `omnichannel:social-links` in menu weight order using each menu item's title as its accessible label. `omnichannel:social-links` accepts optional platform URLs (hiding omitted icons) and sanitizes all URLs via `OmnichannelHooks::sanitizeComponentUrls()`.
 
 The legacy `/feedback/` URL has been retired (unused since 2021) and is 301 redirected to `/contact/`. It is removed from the footer utility menu.
 
@@ -121,15 +129,9 @@ The default case-study display renders hero media as an entity and hides the tea
 
 ### 404 error page rendering
 
-[page--404.html.twig](../../web/themes/omnichannel/templates/layout/page--404.html.twig) extends `page.html.twig` and overrides the `main_content` block to deliver a branded, legacy-aligned 404 experience. It attaches the `omnichannel/not-found` library and renders:
+`config/system.site.yml` routes `page.404` to an editable Canvas Page at `/not-found` (seeded idempotently in `civicactions_landing_page_views.deploy.php` using `omnichannel:section`, `omnichannel:page-title`, `omnichannel:media`, `omnichannel:content`, and `omnichannel:primary-page-cta`, configured with `robots: noindex, nofollow` and excluded from `simple_sitemap`). `OmnichannelHooks::themeSuggestionsPageAlter()` strips Drupal core's `page__404` suggestion when a custom 404 route renders so the Canvas Page outputs full-width through `page.html.twig` while preserving HTTP 404 status.
 
-- A centered 1200px max-width container (`.ca-not-found__inner`).
-- The 404 status code (Merriweather bold red) and secondary heading ("Well, that's awkward.").
-- A responsive team photo (`zoom-image.png`, 83% width on mobile up to 759px max width).
-- Centered explanation copy and standard link-styled navigation to Home (`/`), Careers (`/careers/`), and Insights (`/insights/`).
-- The standard full-width Primary Page CTA banner (`omnichannel:primary-page-cta`).
-
-The page suggestion `page__404` is registered in `OmnichannelHooks::themeSuggestionsPageAlter()` for the `system.404` route via injected `RouteMatchInterface`. Isolated rendering and visual verification are provided by the `NotFound` story in `page-fixtures.stories.js`.
+[page--404.html.twig](../../web/themes/omnichannel/templates/layout/page--404.html.twig) remains registered for the `system.404` fallback route (if `/not-found` is ever unavailable) and powers isolated Storybook review via the `NotFound` story in `page-fixtures.stories.js`.
 
 ## Design tokens and visual language
 
