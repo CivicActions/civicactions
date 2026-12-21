@@ -129,7 +129,7 @@ The default case-study display renders hero media as an entity and hides the tea
 
 ### 404 error page rendering
 
-`config/system.site.yml` routes `page.404` to an editable Canvas Page at `/not-found` (seeded idempotently in `civicactions_landing_page_views.deploy.php` using `omnichannel:section`, `omnichannel:page-title`, `omnichannel:media`, `omnichannel:content`, and `omnichannel:primary-page-cta`, configured with `robots: noindex, nofollow` and excluded from `simple_sitemap`). `OmnichannelHooks::themeSuggestionsPageAlter()` strips Drupal core's `page__404` suggestion when a custom 404 route renders so the Canvas Page outputs full-width through `page.html.twig` while preserving HTTP 404 status.
+`config/system.site.yml` routes `page.404` to an editable Canvas Page at `/not-found` (seeded idempotently in `civicactions_landing_page_views.deploy.php` using `omnichannel:section`, `omnichannel:page-title`, `omnichannel:media`, `omnichannel:content`, and `omnichannel:primary-page-cta`, configured with `robots: noindex, nofollow` and excluded from `simple_sitemap`). `OmnichannelHooks::themeSuggestionsPageAlter()` strips Drupal core's `page__404` suggestion when a custom 404 route renders so the Canvas Page outputs full-width through `page.html.twig` while preserving HTTP 404 status, and `OmnichannelHooks::elementInfoAlter()` adds the `exception_status_code` cache context to `top_bar` so 404 subrequests do not hide top-bar edit actions on `/not-found`.
 
 [page--404.html.twig](../../web/themes/omnichannel/templates/layout/page--404.html.twig) remains registered for the `system.404` fallback route (if `/not-found` is ever unavailable) and powers isolated Storybook review via the `NotFound` story in `page-fixtures.stories.js`.
 

@@ -4,6 +4,7 @@ namespace Drupal\omnichannel\Hook;
 
 use Drupal\Component\Utility\Html;
 use Drupal\Component\Utility\UrlHelper;
+use Drupal\Core\Cache\Cache;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\Entity\EntityViewDisplay;
 use Drupal\Core\Entity\EntityInterface;
@@ -545,11 +546,21 @@ class OmnichannelHooks {
   }
 
   /**
-   * Adds URL protocol filtering to SDC component props.
+   * Adds URL protocol filtering to SDC props and varies top_bar on exceptions.
    */
   #[Hook('element_info_alter')]
   public function elementInfoAlter(array &$info): void {
     $info['component']['#propsAlter'][] = [self::class, 'sanitizeComponentUrls'];
+
+    // LocalTaskManager omits tabs on exception subrequests (such as a 404
+    // subrequest to /not-found) without adding exception_status_code, which
+    // otherwise hides top_bar page actions when visiting /not-found directly.
+    if (isset($info['top_bar'])) {
+      $info['top_bar']['#cache']['contexts'] = Cache::mergeContexts(
+        $info['top_bar']['#cache']['contexts'] ?? [],
+        ['exception_status_code'],
+      );
+    }
   }
 
   /**
