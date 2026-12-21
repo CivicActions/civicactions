@@ -35,7 +35,11 @@
  * - page.sidebar_second: Items for the second sidebar.
  * - page.highlighted: Items for the highlighted content region.
  * - page.content: The main content of the current page.
- * - page.footer: Items for the footer region.
+ * - page.footer_branding: Items for the footer branding region.
+ * - page.footer_about: Items for the footer about region.
+ * - page.footer_contact: Items for the footer contact region.
+ * - page.footer_menu: Items for the footer menu region.
+ * - page.footer_social: Items for the footer social region.
  * - page.footer_bottom: Items for the footer bottom region.
  * - page.help: Dynamic help text, mostly for admin pages.
  *
@@ -106,7 +110,7 @@
     {% endblock %}
   </main>
 
-  {% if page.footer or page.footer_bottom %}
+  {% if page.footer_branding or page.footer_about or page.footer_contact or page.footer_menu or page.footer_social or page.footer_bottom %}
     {% include 'omnichannel:site-footer' %}
   {% endif %}
 </div>

@@ -85,7 +85,12 @@ class OmnichannelHooks {
   public function themeSuggestionsPageAlter(array &$suggestions, array $variables): void {
     if ($this->routeMatch->getRouteName() === 'system.404') {
       $suggestions[] = 'page__404';
+      return;
     }
+
+    // Keep page--404.html.twig as a fallback for system.404 only so custom
+    // editable 404 pages (such as the /not-found Canvas page) render normally.
+    $suggestions = array_values(array_diff($suggestions, ['page__404']));
   }
 
   /**

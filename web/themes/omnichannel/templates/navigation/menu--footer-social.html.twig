@@ -1,0 +1,39 @@
+{#
+/**
+ * @file
+ * Theme override for the Footer social menu.
+ *
+ * Maps Drupal menu links (preserving menu weight order and link titles as
+ * accessible labels) into the omnichannel:social-links SDC.
+ *
+ * Available variables:
+ * - menu_name: The machine name of the menu.
+ * - items: A nested list of menu items.
+ */
+#}
+{% if items %}
+  {% set social_items = [] %}
+  {% for item in items %}
+    {% set url_string = item.url.toString() %}
+    {% set url_lower = url_string|lower %}
+    {% set icon_key = null %}
+    {% if 'vimeo.com' in url_lower %}
+      {% set icon_key = 'vimeo' %}
+    {% elseif 'bsky.app' in url_lower or 'bluesky' in url_lower %}
+      {% set icon_key = 'bluesky' %}
+    {% elseif 'twitter.com' in url_lower or 'x.com' in url_lower %}
+      {% set icon_key = 'twitter' %}
+    {% elseif 'linkedin.com' in url_lower %}
+      {% set icon_key = 'linkedin' %}
+    {% endif %}
+    {% set social_items = social_items|merge([{
+      url: url_string,
+      label: item.title,
+      icon: icon_key,
+    }]) %}
+  {% endfor %}
+
+  {% include 'omnichannel:social-links' with {
+    items: social_items,
+  } only %}
+{% endif %}
